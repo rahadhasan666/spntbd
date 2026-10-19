@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+:root {
+  --background: #F8FAFC;
+  --foreground: #334155;
+  --forest-green: #15803D;
+  --forest-green-dark: #166534;
+  --forest-green-light: #22C55E;
+  --sky-blue: #2563EB;
+  --sky-blue-dark: #1D4ED8;
+  --sky-blue-light: #60A5FA;
+  --sunshine-yellow: #FACC15;
+  --soft-mint: #DCFCE7;
+  --pale-blue: #DBEAFE;
+  --card-bg: #FFFFFF;
+  --border-color: #E2E8F0;
+  --border-focus: #15803D;
+  --muted-text: #64748B;
+  --destructive: #DC2626;
+  --destructive-bg: #FEF2F2;
+}
+
+@theme inline {
+  --color-spn-green: #15803D;
+  --color-spn-green-dark: #166534;
+  --color-spn-green-light: #22C55E;
+  --color-spn-blue: #2563EB;
+  --color-spn-blue-dark: #1D4ED8;
+  --color-spn-blue-light: #60A5FA;
+  --color-spn-yellow: #FACC15;
+  --color-spn-mint: #DCFCE7;
+  --color-spn-pale-blue: #DBEAFE;
+  --color-spn-bg: #F8FAFC;
+  --color-spn-card: #FFFFFF;
+  --color-spn-text: #334155;
+  --color-spn-muted: #64748B;
+  --color-spn-border: #E2E8F0;
+}
+
+body {
+  background-color: #F8FAFC;
+  color: #334155;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Gravity UI-inspired light card and button styles */
+.spn-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.spn-card:hover {
+  box-shadow: 0 8px 25px -4px rgba(21, 128, 61, 0.08), 0 4px 10px -2px rgba(37, 99, 235, 0.05);
+}
+
+/* Accessible focus ring */
+*:focus-visible {
+  outline: 2px solid #15803D;
+  outline-offset: 2px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
