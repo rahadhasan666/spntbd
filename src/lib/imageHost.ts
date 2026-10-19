@@ -1,33 +1,37 @@
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { storage } from './firebase';
-
 /**
- * Free Image Hoster with Multi-Tier Fallback:
- * 1. Primary: Firebase Storage (using user's spnbd-87b2b bucket)
- * 2. Secondary: FreeImage.host / ImgBB Public API
- * 3. Fallback: Base64 Data URL (guarantees image display even if offline)
+ * Free Image Hoster using FreeImage.host API (Key: 6d207e02198a847aa98d0a2a901485a5)
+ * Images are uploaded directly to the free host and only their URLs are stored in the database.
+ * No Firebase Storage needed!
  */
-export async function uploadImage(file: File, folder: string = 'uploads'): Promise<string> {
-  // Option 1: Firebase Storage
+export async function uploadImage(file: File, _folder: string = 'uploads'): Promise<string> {
+  // Option 1: Call internal /api/upload-image proxy (uses FreeImage.host with key 6d207e02198a847aa98d0a2a901485a5)
   try {
-    const timestamp = Date.now();
-    const cleanFileName = file.name.replace(/[^a-zA-Z0-9.]/g, '_');
-    const storageRef = ref(storage, `${folder}/${timestamp}_${cleanFileName}`);
-    
-    const snapshot = await uploadBytes(storageRef, file);
-    const downloadUrl = await getDownloadURL(snapshot.ref);
-    if (downloadUrl) return downloadUrl;
-  } catch (firebaseErr) {
-    console.warn('Firebase Storage upload failed, attempting free image API fallback...', firebaseErr);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const res = await fetch('/api/upload-image', {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.url) {
+        return data.url;
+      }
+    }
+  } catch (proxyErr) {
+    console.warn('/api/upload-image proxy failed, attempting direct FreeImage call...', proxyErr);
   }
 
-  // Option 2: Free Image API (FreeImage.host / ImgBB)
+  // Option 2: Direct browser call to FreeImage.host
   try {
     const formData = new FormData();
     formData.append('source', file);
     formData.append('type', 'file');
     formData.append('action', 'upload');
-    formData.append('key', '6d207e02198a847aa98d0a2a901485a5'); // Public FreeImage API key
+    formData.append('key', '6d207e02198a847aa98d0a2a901485a5');
+    formData.append('format', 'json');
 
     const res = await fetch('https://freeimage.host/api/1/upload', {
       method: 'POST',
@@ -40,8 +44,8 @@ export async function uploadImage(file: File, folder: string = 'uploads'): Promi
         return data.image.url;
       }
     }
-  } catch (apiErr) {
-    console.warn('Free image API upload failed, using Data URL fallback...', apiErr);
+  } catch (directErr) {
+    console.warn('Direct FreeImage API failed, using base64 data URL fallback...', directErr);
   }
 
   // Option 3: Base64 Data URL Fallback
