@@ -76,10 +76,10 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Nav Items */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-sm font-medium text-[#334155]">
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-sm font-medium text-[#334155] whitespace-nowrap">
             <Link
               href="/"
-              className={`px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors ${
+              className={`px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap ${
                 pathname === '/' ? 'text-[#15803D] font-semibold bg-[#DCFCE7]/40' : ''
               }`}
             >
@@ -91,7 +91,7 @@ export function Navbar() {
               <button
                 onClick={() => toggleDropdown('about')}
                 onMouseEnter={() => setActiveDropdown('about')}
-                className="flex items-center gap-1 px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>About</span>
                 <ChevronDown className="w-4 h-4 opacity-70 group-hover:rotate-180 transition-transform" />
@@ -134,7 +134,7 @@ export function Navbar() {
               <button
                 onClick={() => toggleDropdown('programs')}
                 onMouseEnter={() => setActiveDropdown('programs')}
-                className="flex items-center gap-1 px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Programs</span>
                 <ChevronDown className="w-4 h-4 opacity-70 group-hover:rotate-180 transition-transform" />
@@ -183,7 +183,7 @@ export function Navbar() {
               <button
                 onClick={() => toggleDropdown('membership')}
                 onMouseEnter={() => setActiveDropdown('membership')}
-                className="flex items-center gap-1 px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Membership</span>
                 <ChevronDown className="w-4 h-4 opacity-70 group-hover:rotate-180 transition-transform" />
@@ -217,7 +217,7 @@ export function Navbar() {
 
             <Link
               href="/chapters"
-              className={`px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors ${
+              className={`px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap ${
                 pathname.startsWith('/chapters') ? 'text-[#15803D] font-semibold bg-[#DCFCE7]/40' : ''
               }`}
             >
@@ -226,16 +226,16 @@ export function Navbar() {
 
             <Link
               href="/events"
-              className={`px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors ${
+              className={`px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap ${
                 pathname.startsWith('/events') ? 'text-[#15803D] font-semibold bg-[#DCFCE7]/40' : ''
               }`}
             >
-              Events & Camps
+              Events
             </Link>
 
             <Link
               href="/training"
-              className={`px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors ${
+              className={`px-3 py-2 rounded-lg hover:text-[#15803D] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap ${
                 pathname.startsWith('/training') ? 'text-[#15803D] font-semibold bg-[#DCFCE7]/40' : ''
               }`}
             >
@@ -247,7 +247,7 @@ export function Navbar() {
               <button
                 onClick={() => toggleDropdown('safeguarding')}
                 onMouseEnter={() => setActiveDropdown('safeguarding')}
-                className="flex items-center gap-1 px-3 py-2 rounded-lg text-[#15803D] font-semibold hover:bg-[#DCFCE7]/40 transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-3 py-2 rounded-lg text-[#15803D] font-semibold hover:bg-[#DCFCE7]/40 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Safeguarding</span>
                 <ChevronDown className="w-4 h-4 opacity-70 group-hover:rotate-180 transition-transform" />
@@ -281,7 +281,7 @@ export function Navbar() {
           </nav>
 
           {/* Right Action Buttons */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
             {sessionUser ? (
               <div className="flex items-center gap-2">
                 <Link href={sessionUser.roles.includes('super_admin') || sessionUser.roles.includes('safeguarding_officer') ? '/admin' : '/dashboard'}>
