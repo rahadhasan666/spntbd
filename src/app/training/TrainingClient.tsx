@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { TiltCard } from '@/components/ui/TiltCard';
 import { CourseQuizModal } from './CourseQuizModal';
 import { BookOpen, Clock, Award, ShieldCheck, CheckCircle2, ChevronRight } from 'lucide-react';
 
@@ -46,9 +47,10 @@ export function TrainingClient({ courses }: Props) {
       {/* Course Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {courses.map((course) => (
-          <Card
+          <TiltCard
             key={course.id}
-            hoverEffect
+            maxTilt={8}
+            scaleHover={1.02}
             className={`p-6 flex flex-col justify-between space-y-6 bg-white border ${
               course.is_mandatory_safeguarding ? 'border-[#15803D]/40 ring-1 ring-[#15803D]/20' : 'border-[#CBD5E1]'
             }`}
@@ -103,7 +105,7 @@ export function TrainingClient({ courses }: Props) {
                 </Button>
               )}
             </div>
-          </Card>
+          </TiltCard>
         ))}
       </div>
 

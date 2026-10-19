@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { ShieldCheck, Download, ExternalLink } from 'lucide-react';
 import { Button } from './Button';
+import { TiltCard } from './TiltCard';
 
 interface QrCardProps {
   memberId: string;
@@ -41,9 +42,12 @@ export function QrCard({
   }, [targetUrl]);
 
   return (
-    <div
+    <TiltCard
       id={`member-card-${memberId}`}
-      className="max-w-md w-full bg-gradient-to-br from-white via-[#F8FAFC] to-[#DCFCE7]/30 border-2 border-[#15803D]/30 rounded-3xl p-6 shadow-xl relative overflow-hidden text-[#334155]"
+      maxTilt={12}
+      scaleHover={1.02}
+      glareEffect={true}
+      className="max-w-md w-full bg-gradient-to-br from-white via-[#F8FAFC] to-[#DCFCE7]/30 border-2 border-[#15803D]/40 rounded-3xl p-6 shadow-xl relative overflow-hidden text-[#334155]"
     >
       {/* Decorative background ribbons */}
       <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#FACC15]/20 rounded-full blur-2xl pointer-events-none" />
@@ -140,6 +144,6 @@ export function QrCard({
           )}
         </div>
       )}
-    </div>
+    </TiltCard>
   );
 }

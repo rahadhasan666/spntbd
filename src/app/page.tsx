@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { StatCard } from '@/components/ui/StatCard';
+import { GravityCanvas } from '@/components/ui/GravityCanvas';
+import { TiltCard } from '@/components/ui/TiltCard';
+import { FadeIn, StaggerContainer, StaggerItem, Float3D } from '@/components/ui/AnimatedElements';
 import {
   ShieldCheck,
   Compass,
@@ -84,11 +87,14 @@ export default async function HomePage() {
     <div className="space-y-24 pb-20">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#DCFCE7]/40 via-[#F8FAFC] to-white pt-12 pb-20 lg:pt-20 lg:pb-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Interactive 3D Gravity Particle Constellation Canvas */}
+        <GravityCanvas className="opacity-75" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Copy */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#DCFCE7] border border-[#86EFAC] text-xs font-semibold text-[#166534]">
+            <FadeIn direction="up" duration={0.6} className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#DCFCE7] border border-[#86EFAC] text-xs font-semibold text-[#166534] shadow-xs">
                 <ShieldCheck className="w-4 h-4 text-[#15803D]" />
                 <span>Next-Generation Youth Leadership & Safeguarding</span>
               </div>
@@ -133,41 +139,45 @@ export default async function HomePage() {
                   <span>Confidential Reporting</span>
                 </div>
               </div>
-            </div>
+            </FadeIn>
 
-            {/* Right Hero Visual */}
+            {/* Right Hero Visual with 3D Depth & Glare */}
             <div className="lg:col-span-5 relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white group">
-                <Image
-                  src="/images/hero_scouts.jpg"
-                  alt="Scouts collaborating with a map on a mountain hiking trail"
-                  width={640}
-                  height={420}
-                  className="w-full h-[400px] object-cover group-hover:scale-105 transition-transform duration-500"
-                  priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-6">
-                  <div className="text-white space-y-1">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#FACC15]">
-                      Outdoor Expedition 2026
-                    </span>
-                    <h3 className="text-base font-bold">
-                      Sylhet Highlands Trail & Navigation Exercise
-                    </h3>
+              <TiltCard maxTilt={10} scaleHover={1.03} glareEffect={true} className="border-4 border-white shadow-2xl overflow-hidden rounded-3xl p-0 bg-white group">
+                <div className="relative">
+                  <Image
+                    src="/images/hero_scouts.jpg"
+                    alt="Scouts collaborating with a map on a mountain hiking trail"
+                    width={640}
+                    height={420}
+                    className="w-full h-[400px] object-cover group-hover:scale-105 transition-transform duration-500"
+                    priority
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-6">
+                    <div className="text-white space-y-1">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[#FACC15]">
+                        Outdoor Expedition 2026
+                      </span>
+                      <h3 className="text-base font-bold">
+                        Sylhet Highlands Trail & Navigation Exercise
+                      </h3>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </TiltCard>
 
-              {/* Floating Stat Badge */}
-              <div className="absolute -bottom-6 -left-6 bg-white p-4 rounded-2xl shadow-xl border border-[#E2E8F0] hidden sm:flex items-center gap-3">
-                <div className="p-3 bg-[#DCFCE7] text-[#15803D] rounded-xl font-bold">
-                  <ShieldCheck className="w-6 h-6" />
+              {/* Floating Stat Badge with 3D Levitation Physics */}
+              <Float3D duration={4} yOffset={8} className="absolute -bottom-6 -left-6 z-30 hidden sm:block">
+                <div className="bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-[#E2E8F0] flex items-center gap-3">
+                  <div className="p-3 bg-[#DCFCE7] text-[#15803D] rounded-xl font-bold">
+                    <ShieldCheck className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-[#64748B] font-medium">Safe Scouting Protocol</p>
+                    <p className="text-sm font-bold text-[#1E293B]">100% Safeguarding Certified</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs text-[#64748B] font-medium">Safe Scouting Protocol</p>
-                  <p className="text-sm font-bold text-[#1E293B]">100% Safeguarding Certified</p>
-                </div>
-              </div>
+              </Float3D>
             </div>
           </div>
         </div>
@@ -175,7 +185,7 @@ export default async function HomePage() {
 
       {/* Real Database-Backed Stats */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+        <FadeIn direction="up" className="text-center max-w-2xl mx-auto mb-10 space-y-2">
           <Badge variant="mint">Live Operational Data</Badge>
           <h2 className="text-3xl font-extrabold text-[#1E293B] tracking-tight">
             Verified Network Metrics
@@ -183,43 +193,51 @@ export default async function HomePage() {
           <p className="text-sm text-[#64748B]">
             Transparent metrics directly retrieved from our live PostgreSQL registry. No fabricated counts.
           </p>
-        </div>
+        </FadeIn>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatCard
-            label="Active Chapters"
-            value={stats.chapter_count || 4}
-            description="Established regional chapters"
-            icon={<MapPin className="w-5 h-5" />}
-            verified
-          />
-          <StatCard
-            label="Verified Members"
-            value={stats.member_count || 1}
-            description="Active registered scouts"
-            icon={<Users className="w-5 h-5" />}
-            verified
-          />
-          <StatCard
-            label="Training Courses"
-            value={stats.course_count || 3}
-            description="Safeguarding & skills modules"
-            icon={<BookOpen className="w-5 h-5" />}
-            verified
-          />
-          <StatCard
-            label="Upcoming Events"
-            value={stats.event_count || 2}
-            description="Registered camps & summits"
-            icon={<Calendar className="w-5 h-5" />}
-            verified
-          />
-        </div>
+        <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StaggerItem>
+            <StatCard
+              label="Active Chapters"
+              value={stats.chapter_count || 4}
+              description="Established regional chapters"
+              icon={<MapPin className="w-5 h-5" />}
+              verified
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <StatCard
+              label="Verified Members"
+              value={stats.member_count || 1}
+              description="Active registered scouts"
+              icon={<Users className="w-5 h-5" />}
+              verified
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <StatCard
+              label="Training Courses"
+              value={stats.course_count || 3}
+              description="Safeguarding & skills modules"
+              icon={<BookOpen className="w-5 h-5" />}
+              verified
+            />
+          </StaggerItem>
+          <StaggerItem>
+            <StatCard
+              label="Upcoming Events"
+              value={stats.event_count || 2}
+              description="Registered camps & summits"
+              icon={<Calendar className="w-5 h-5" />}
+              verified
+            />
+          </StaggerItem>
+        </StaggerContainer>
       </section>
 
       {/* Featured Programs */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <FadeIn direction="up" className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div className="space-y-2 max-w-xl">
             <span className="text-xs font-bold text-[#15803D] uppercase tracking-wider">
               Scouting Pathways
@@ -236,131 +254,141 @@ export default async function HomePage() {
               View All 4 Pillars <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </Link>
-        </div>
+        </FadeIn>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card hoverEffect className="space-y-4 flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-[#DCFCE7] text-[#15803D] flex items-center justify-center">
-                <Compass className="w-6 h-6" />
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StaggerItem>
+            <TiltCard maxTilt={10} scaleHover={1.03} className="p-6 h-full flex flex-col justify-between hover:border-[#15803D]/40 transition-colors">
+              <div className="space-y-3">
+                <div className="w-12 h-12 rounded-xl bg-[#DCFCE7] text-[#15803D] flex items-center justify-center">
+                  <Compass className="w-6 h-6" />
+                </div>
+                <h3 className="font-bold text-lg text-[#1E293B]">Youth Leadership</h3>
+                <p className="text-xs text-[#64748B] leading-relaxed">
+                  Patrol system governance, public speaking, decision-making ethics, and problem-solving summits.
+                </p>
               </div>
-              <h3 className="font-bold text-lg text-[#1E293B]">Youth Leadership</h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
-                Patrol system governance, public speaking, decision-making ethics, and problem-solving summits.
-              </p>
-            </div>
-            <Link href="/programs/youth-leadership" className="text-xs font-semibold text-[#15803D] hover:underline flex items-center gap-1">
-              Explore Leadership <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </Card>
+              <Link href="/programs/youth-leadership" className="text-xs font-semibold text-[#15803D] hover:underline flex items-center gap-1 mt-4">
+                Explore Leadership <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </TiltCard>
+          </StaggerItem>
 
-          <Card hoverEffect className="space-y-4 flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center">
-                <HeartHandshake className="w-6 h-6" />
+          <StaggerItem>
+            <TiltCard maxTilt={10} scaleHover={1.03} className="p-6 h-full flex flex-col justify-between hover:border-[#2563EB]/40 transition-colors">
+              <div className="space-y-3">
+                <div className="w-12 h-12 rounded-xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center">
+                  <HeartHandshake className="w-6 h-6" />
+                </div>
+                <h3 className="font-bold text-lg text-[#1E293B]">Community Service</h3>
+                <p className="text-xs text-[#64748B] leading-relaxed">
+                  Disaster relief preparation, blood donation drives, winter warm clothing distributions, and humanitarian aid.
+                </p>
               </div>
-              <h3 className="font-bold text-lg text-[#1E293B]">Community Service</h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
-                Disaster relief preparation, blood donation drives, winter warm clothing distributions, and humanitarian aid.
-              </p>
-            </div>
-            <Link href="/programs/community-service" className="text-xs font-semibold text-[#2563EB] hover:underline flex items-center gap-1">
-              Explore Service <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </Card>
+              <Link href="/programs/community-service" className="text-xs font-semibold text-[#2563EB] hover:underline flex items-center gap-1 mt-4">
+                Explore Service <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </TiltCard>
+          </StaggerItem>
 
-          <Card hoverEffect className="space-y-4 flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center">
-                <TreePine className="w-6 h-6" />
+          <StaggerItem>
+            <TiltCard maxTilt={10} scaleHover={1.03} className="p-6 h-full flex flex-col justify-between hover:border-[#D97706]/40 transition-colors">
+              <div className="space-y-3">
+                <div className="w-12 h-12 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center">
+                  <TreePine className="w-6 h-6" />
+                </div>
+                <h3 className="font-bold text-lg text-[#1E293B]">Environmental Action</h3>
+                <p className="text-xs text-[#64748B] leading-relaxed">
+                  Afforestation campaigns, mangrove restoration in coastal zones, plastic-free riverbanks, and climate adaptation.
+                </p>
               </div>
-              <h3 className="font-bold text-lg text-[#1E293B]">Environmental Action</h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
-                Afforestation campaigns, mangrove restoration in coastal zones, plastic-free riverbanks, and climate adaptation.
-              </p>
-            </div>
-            <Link href="/programs/environmental-protection" className="text-xs font-semibold text-[#D97706] hover:underline flex items-center gap-1">
-              Explore Environment <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </Card>
+              <Link href="/programs/environmental-protection" className="text-xs font-semibold text-[#D97706] hover:underline flex items-center gap-1 mt-4">
+                Explore Environment <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </TiltCard>
+          </StaggerItem>
 
-          <Card hoverEffect className="space-y-4 flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-[#F3E8FF] text-[#7E22CE] flex items-center justify-center">
-                <Award className="w-6 h-6" />
+          <StaggerItem>
+            <TiltCard maxTilt={10} scaleHover={1.03} className="p-6 h-full flex flex-col justify-between hover:border-[#7E22CE]/40 transition-colors">
+              <div className="space-y-3">
+                <div className="w-12 h-12 rounded-xl bg-[#F3E8FF] text-[#7E22CE] flex items-center justify-center">
+                  <Award className="w-6 h-6" />
+                </div>
+                <h3 className="font-bold text-lg text-[#1E293B]">Skills & Campcraft</h3>
+                <p className="text-xs text-[#64748B] leading-relaxed">
+                  Knot tying, pioneering, shelter construction, map & compass navigation, and wilderness first response.
+                </p>
               </div>
-              <h3 className="font-bold text-lg text-[#1E293B]">Skills & Campcraft</h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
-                Knot tying, pioneering, shelter construction, map & compass navigation, and wilderness first response.
-              </p>
-            </div>
-            <Link href="/programs/skills-training" className="text-xs font-semibold text-[#7E22CE] hover:underline flex items-center gap-1">
-              Explore Skills <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </Card>
-        </div>
+              <Link href="/programs/skills-training" className="text-xs font-semibold text-[#7E22CE] hover:underline flex items-center gap-1 mt-4">
+                Explore Skills <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </TiltCard>
+          </StaggerItem>
+        </StaggerContainer>
       </section>
 
       {/* Safeguarding Commitment Banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-[#15803D] to-[#166534] rounded-3xl p-8 lg:p-12 text-white shadow-xl relative overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-medium backdrop-blur-xs">
-                <ShieldCheck className="w-4 h-4 text-[#FACC15]" />
-                Zero-Tolerance Youth Protection
+        <FadeIn direction="up" duration={0.6}>
+          <div className="bg-gradient-to-r from-[#15803D] to-[#166534] rounded-3xl p-8 lg:p-12 text-white shadow-xl relative overflow-hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-8 space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-medium backdrop-blur-xs">
+                  <ShieldCheck className="w-4 h-4 text-[#FACC15]" />
+                  Zero-Tolerance Youth Protection
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                  Our Non-Negotiable Commitment to Safeguarding
+                </h2>
+                <p className="text-sm text-[#DCFCE7] leading-relaxed max-w-2xl">
+                  Every child and youth member has the fundamental right to participate in scouting safely.
+                  All adult volunteers undergo background checks and mandatory safeguarding certification.
+                  Reports of misconduct are handled through strict, confidential investigation channels.
+                </p>
+                <div className="flex flex-wrap gap-4 pt-2">
+                  <Link href="/safeguarding">
+                    <Button variant="yellow" size="md">
+                      Visit Safeguarding Center
+                    </Button>
+                  </Link>
+                  <Link href="/safeguarding/report">
+                    <Button variant="outline" size="md" className="bg-transparent border-white text-white hover:bg-white/10">
+                      Submit Confidential Report
+                    </Button>
+                  </Link>
+                </div>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Our Non-Negotiable Commitment to Safeguarding
-              </h2>
-              <p className="text-sm text-[#DCFCE7] leading-relaxed max-w-2xl">
-                Every child and youth member has the fundamental right to participate in scouting safely.
-                All adult volunteers undergo background checks and mandatory safeguarding certification.
-                Reports of misconduct are handled through strict, confidential investigation channels.
-              </p>
-              <div className="flex flex-wrap gap-4 pt-2">
-                <Link href="/safeguarding">
-                  <Button variant="yellow" size="md">
-                    Visit Safeguarding Center
-                  </Button>
-                </Link>
-                <Link href="/safeguarding/report">
-                  <Button variant="outline" size="md" className="bg-transparent border-white text-white hover:bg-white/10">
-                    Submit Confidential Report
-                  </Button>
-                </Link>
-              </div>
-            </div>
 
-            <div className="lg:col-span-4 bg-white/10 p-6 rounded-2xl backdrop-blur-md border border-white/20 space-y-3">
-              <h4 className="font-bold text-sm text-[#FACC15] flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-[#FACC15]" /> Emergency Helplines
-              </h4>
-              <p className="text-xs text-white/90">
-                If someone is in immediate danger or facing abuse, please contact official services immediately:
-              </p>
-              <div className="space-y-1.5 text-xs">
-                <div className="flex justify-between py-1 border-b border-white/10">
-                  <span>Bangladesh National Emergency:</span>
-                  <strong className="text-white">999</strong>
-                </div>
-                <div className="flex justify-between py-1 border-b border-white/10">
-                  <span>Child Helpline Bangladesh:</span>
-                  <strong className="text-white">1098</strong>
-                </div>
-                <div className="flex justify-between py-1">
-                  <span>SPN Safeguarding Desk:</span>
-                  <strong className="text-white">safeguarding@spn.org</strong>
+              <div className="lg:col-span-4 bg-white/10 p-6 rounded-2xl backdrop-blur-md border border-white/20 space-y-3">
+                <h4 className="font-bold text-sm text-[#FACC15] flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-[#FACC15]" /> Emergency Helplines
+                </h4>
+                <p className="text-xs text-white/90">
+                  If someone is in immediate danger or facing abuse, please contact official services immediately:
+                </p>
+                <div className="space-y-1.5 text-xs">
+                  <div className="flex justify-between py-1 border-b border-white/10">
+                    <span>Bangladesh National Emergency:</span>
+                    <strong className="text-white">999</strong>
+                  </div>
+                  <div className="flex justify-between py-1 border-b border-white/10">
+                    <span>Child Helpline Bangladesh:</span>
+                    <strong className="text-white">1098</strong>
+                  </div>
+                  <div className="flex justify-between py-1">
+                    <span>SPN Safeguarding Desk:</span>
+                    <strong className="text-white">safeguarding@spn.org</strong>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </FadeIn>
       </section>
 
       {/* Upcoming Events */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        <FadeIn direction="up" className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
             <span className="text-xs font-bold text-[#15803D] uppercase tracking-wider">
               Calendar of Activities
@@ -374,54 +402,56 @@ export default async function HomePage() {
               View All Events <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </Link>
-        </div>
+        </FadeIn>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {events.length > 0 ? (
-            events.map((evt: any) => (
-              <Card key={evt.id} hoverEffect className="flex flex-col justify-between">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Badge variant="mint">{evt.category}</Badge>
-                    <span className="text-xs text-[#64748B] flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" />
-                      {new Date(evt.start_time).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}
-                    </span>
+        {events.length > 0 ? (
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {events.map((evt: any) => (
+              <StaggerItem key={evt.id}>
+                <TiltCard maxTilt={8} scaleHover={1.02} className="p-6 h-full flex flex-col justify-between">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Badge variant="mint">{evt.category}</Badge>
+                      <span className="text-xs text-[#64748B] flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" />
+                        {new Date(evt.start_time).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })}
+                      </span>
+                    </div>
+                    <h3 className="font-bold text-lg text-[#1E293B] leading-snug">{evt.title}</h3>
+                    <p className="text-xs text-[#64748B] flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#15803D]" />
+                      {evt.location_name}
+                    </p>
                   </div>
-                  <h3 className="font-bold text-lg text-[#1E293B] leading-snug">{evt.title}</h3>
-                  <p className="text-xs text-[#64748B] flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#15803D]" />
-                    {evt.location_name}
-                  </p>
-                </div>
-                <div className="mt-5 pt-4 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
-                  <span className="text-[#64748B]">
-                    Capacity: <strong>{evt.registered_count}</strong> / {evt.capacity}
-                  </span>
-                  <Link href={`/events/${evt.slug}`}>
-                    <Button variant="primary" size="sm">
-                      Register Now
-                    </Button>
-                  </Link>
-                </div>
-              </Card>
-            ))
-          ) : (
-            <div className="col-span-3 text-center py-10 bg-white rounded-2xl border border-[#E2E8F0] text-[#64748B]">
-              Upcoming season schedule will be announced shortly.
-            </div>
-          )}
-        </div>
+                  <div className="mt-5 pt-4 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
+                    <span className="text-[#64748B]">
+                      Capacity: <strong>{evt.registered_count}</strong> / {evt.capacity}
+                    </span>
+                    <Link href={`/events/${evt.slug}`}>
+                      <Button variant="primary" size="sm">
+                        Register Now
+                      </Button>
+                    </Link>
+                  </div>
+                </TiltCard>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
+        ) : (
+          <div className="text-center py-10 bg-white rounded-2xl border border-[#E2E8F0] text-[#64748B]">
+            Upcoming season schedule will be announced shortly.
+          </div>
+        )}
       </section>
 
       {/* Chapters Discovery */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-[#F8FAFC] rounded-3xl p-8 lg:p-12 border border-[#E2E8F0]">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+          <FadeIn direction="up" className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <span className="text-xs font-bold text-[#15803D] uppercase tracking-wider">
                 Local Engagement
@@ -438,75 +468,79 @@ export default async function HomePage() {
                 Explore All Chapters <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
             </Link>
-          </div>
+          </FadeIn>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {chapters.map((ch: any) => (
-              <Card key={ch.id} className="bg-white">
-                <div className="space-y-2">
-                  <span className="text-[10px] font-mono text-[#2563EB] bg-[#DBEAFE]/50 px-2 py-0.5 rounded font-bold">
-                    {ch.code}
-                  </span>
-                  <h4 className="font-bold text-base text-[#1E293B]">{ch.name}</h4>
-                  <p className="text-xs text-[#64748B]">{ch.region}</p>
-                  <p className="text-xs text-[#475569] line-clamp-2 pt-2 border-t border-[#F1F5F9]">
-                    <span className="font-medium text-[#1E293B]">Hub:</span> {ch.meeting_hub_address}
-                  </p>
-                </div>
-                <div className="mt-4 pt-2">
-                  <Link href={`/chapters/${ch.code}`}>
-                    <Button variant="ghost" size="sm" className="w-full text-xs text-[#15803D]">
-                      View Chapter Info
-                    </Button>
-                  </Link>
-                </div>
-              </Card>
+              <StaggerItem key={ch.id}>
+                <TiltCard maxTilt={8} scaleHover={1.02} className="p-5 bg-white h-full flex flex-col justify-between">
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-mono text-[#2563EB] bg-[#DBEAFE]/50 px-2 py-0.5 rounded font-bold">
+                      {ch.code}
+                    </span>
+                    <h4 className="font-bold text-base text-[#1E293B]">{ch.name}</h4>
+                    <p className="text-xs text-[#64748B]">{ch.region}</p>
+                    <p className="text-xs text-[#475569] line-clamp-2 pt-2 border-t border-[#F1F5F9]">
+                      <span className="font-medium text-[#1E293B]">Hub:</span> {ch.meeting_hub_address}
+                    </p>
+                  </div>
+                  <div className="mt-4 pt-2">
+                    <Link href={`/chapters/${ch.code}`}>
+                      <Button variant="ghost" size="sm" className="w-full text-xs text-[#15803D]">
+                        View Chapter Info
+                      </Button>
+                    </Link>
+                  </div>
+                </TiltCard>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
       {/* Transparent Partners */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
+        <FadeIn direction="up" className="text-center max-w-xl mx-auto mb-10 space-y-2">
           <Badge variant="neutral">Organizational Transparency</Badge>
           <h2 className="text-2xl font-bold text-[#1E293B]">Partners & Institutional Dialogue</h2>
           <p className="text-xs text-[#64748B]">
             All partnerships and technical dialogues are clearly labeled with their verified organizational status.
           </p>
-        </div>
+        </FadeIn>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {partners.map((p: any, idx: number) => (
-            <Card key={idx} className="space-y-2 border-dashed">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#64748B]">{p.category}</span>
-                <Badge
-                  variant={
-                    p.status === 'verified'
-                      ? 'success'
+            <StaggerItem key={idx}>
+              <TiltCard maxTilt={8} scaleHover={1.02} className="p-5 space-y-2 border-dashed bg-white h-full">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#64748B]">{p.category}</span>
+                  <Badge
+                    variant={
+                      p.status === 'verified'
+                        ? 'success'
+                        : p.status === 'pending_dialogue'
+                        ? 'warning'
+                        : 'neutral'
+                    }
+                  >
+                    {p.status === 'verified'
+                      ? 'Verified Partner'
                       : p.status === 'pending_dialogue'
-                      ? 'warning'
-                      : 'neutral'
-                  }
-                >
-                  {p.status === 'verified'
-                    ? 'Verified Partner'
-                    : p.status === 'pending_dialogue'
-                    ? 'Technical Dialogue'
-                    : 'Prospective Slot'}
-                </Badge>
-              </div>
-              <h4 className="font-bold text-sm text-[#1E293B]">{p.name}</h4>
-              <p className="text-xs text-[#64748B]">{p.description}</p>
-            </Card>
+                      ? 'Technical Dialogue'
+                      : 'Prospective Slot'}
+                  </Badge>
+                </div>
+                <h4 className="font-bold text-sm text-[#1E293B]">{p.name}</h4>
+                <p className="text-xs text-[#64748B]">{p.description}</p>
+              </TiltCard>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerContainer>
       </section>
 
       {/* Frequently Asked Questions Preview */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="text-center space-y-2">
+        <FadeIn direction="up" className="text-center space-y-2">
           <Badge variant="mint">Common Questions</Badge>
           <h2 className="text-3xl font-extrabold text-[#1E293B] tracking-tight">
             Frequently Asked Questions
@@ -514,50 +548,56 @@ export default async function HomePage() {
           <p className="text-sm text-[#64748B]">
             Learn about our structure, membership, safeguarding, and activities.
           </p>
-        </div>
+        </FadeIn>
 
         <div className="space-y-4">
-          <Card className="p-5">
-            <h4 className="font-bold text-sm text-[#1E293B] mb-1">
-              Is SPN affiliated with Bangladesh Scouts or WOSM?
-            </h4>
-            <p className="text-xs text-[#475569] leading-relaxed">
-              No. SPN is an independent scouting and youth leadership organization. We do not claim official
-              charter or endorsement from Bangladesh Scouts or WOSM without formal bilateral agreements.
-              Our activities operate in full compliance with local laws and international youth safety standards.
-            </p>
-          </Card>
+          <FadeIn direction="up" delay={0.1}>
+            <Card className="p-5 hover:border-[#15803D]/30 transition-colors">
+              <h4 className="font-bold text-sm text-[#1E293B] mb-1">
+                Is SPN affiliated with Bangladesh Scouts or WOSM?
+              </h4>
+              <p className="text-xs text-[#475569] leading-relaxed">
+                No. SPN is an independent scouting and youth leadership organization. We do not claim official
+                charter or endorsement from Bangladesh Scouts or WOSM without formal bilateral agreements.
+                Our activities operate in full compliance with local laws and international youth safety standards.
+              </p>
+            </Card>
+          </FadeIn>
 
-          <Card className="p-5">
-            <h4 className="font-bold text-sm text-[#1E293B] mb-1">
-              Who is eligible to join Scout Protective Network?
-            </h4>
-            <p className="text-xs text-[#475569] leading-relaxed">
-              Young people aged 6 to 25 can join as Cub Scouts, Junior Scouts, or Rover Scouts. Adults aged 25
-              and above can apply as Scout Leaders, Instructors, or Volunteers after completing background
-              checks and mandatory safeguarding training.
-            </p>
-          </Card>
+          <FadeIn direction="up" delay={0.2}>
+            <Card className="p-5 hover:border-[#15803D]/30 transition-colors">
+              <h4 className="font-bold text-sm text-[#1E293B] mb-1">
+                Who is eligible to join Scout Protective Network?
+              </h4>
+              <p className="text-xs text-[#475569] leading-relaxed">
+                Young people aged 6 to 25 can join as Cub Scouts, Junior Scouts, or Rover Scouts. Adults aged 25
+                and above can apply as Scout Leaders, Instructors, or Volunteers after completing background
+                checks and mandatory safeguarding training.
+              </p>
+            </Card>
+          </FadeIn>
 
-          <Card className="p-5">
-            <h4 className="font-bold text-sm text-[#1E293B] mb-1">
-              How does SPN guarantee child protection and safety?
-            </h4>
-            <p className="text-xs text-[#475569] leading-relaxed">
-              We enforce a strict two-deep leadership rule on all activities, zero tolerance for harassment or bullying,
-              police/identity vetting for all adult volunteers, and a confidential incident reporting center
-              managed directly by certified safeguarding officers.
-            </p>
-          </Card>
+          <FadeIn direction="up" delay={0.3}>
+            <Card className="p-5 hover:border-[#15803D]/30 transition-colors">
+              <h4 className="font-bold text-sm text-[#1E293B] mb-1">
+                How does SPN guarantee child protection and safety?
+              </h4>
+              <p className="text-xs text-[#475569] leading-relaxed">
+                We enforce a strict two-deep leadership rule on all activities, zero tolerance for harassment or bullying,
+                police/identity vetting for all adult volunteers, and a confidential incident reporting center
+                managed directly by certified safeguarding officers.
+              </p>
+            </Card>
+          </FadeIn>
         </div>
 
-        <div className="text-center pt-2">
+        <FadeIn direction="up" delay={0.35} className="text-center pt-2">
           <Link href="/faq">
             <Button variant="outline" size="sm">
               Read Complete FAQ Center <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </Link>
-        </div>
+        </FadeIn>
       </section>
     </div>
   );

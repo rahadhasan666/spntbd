@@ -4,6 +4,8 @@ import Image from 'next/image';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { TiltCard } from '@/components/ui/TiltCard';
+import { FadeIn, StaggerContainer, StaggerItem } from '@/components/ui/AnimatedElements';
 import { Compass, HeartHandshake, TreePine, Award, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 export const metadata = {
@@ -50,7 +52,7 @@ export default function ProgramsHubPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
       {/* Header */}
-      <div className="max-w-3xl space-y-4">
+      <FadeIn direction="up" className="max-w-3xl space-y-4">
         <Badge variant="mint">Curriculum & Pathways</Badge>
         <h1 className="text-4xl font-extrabold text-[#1E293B] tracking-tight sm:text-5xl">
           Core Scouting Programs
@@ -59,60 +61,64 @@ export default function ProgramsHubPage() {
           Our four interconnected program pillars combine hands-on outdoor adventure with character building,
           community service, and rigorous safeguarding standards.
         </p>
-      </div>
+      </FadeIn>
 
-      {/* Program Pillars Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      {/* Program Pillars Grid with 3D Tilt */}
+      <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {programs.map((prog) => (
-          <Card key={prog.slug} hoverEffect className="p-8 flex flex-col justify-between space-y-6">
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className={`w-12 h-12 rounded-2xl ${prog.color} flex items-center justify-center`}>
-                  {prog.icon}
-                </div>
-                <h2 className="text-xl font-bold text-[#1E293B]">{prog.title}</h2>
-              </div>
-              <p className="text-sm text-[#475569] leading-relaxed">{prog.desc}</p>
-              <div className="space-y-2 pt-2 border-t border-[#F1F5F9]">
-                {prog.features.map((feat, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-xs text-[#334155]">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D]" />
-                    <span>{feat}</span>
+          <StaggerItem key={prog.slug}>
+            <TiltCard maxTilt={8} scaleHover={1.02} className="p-8 h-full flex flex-col justify-between space-y-6">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className={`w-12 h-12 rounded-2xl ${prog.color} flex items-center justify-center`}>
+                    {prog.icon}
                   </div>
-                ))}
+                  <h2 className="text-xl font-bold text-[#1E293B]">{prog.title}</h2>
+                </div>
+                <p className="text-sm text-[#475569] leading-relaxed">{prog.desc}</p>
+                <div className="space-y-2 pt-2 border-t border-[#F1F5F9]">
+                  {prog.features.map((feat, idx) => (
+                    <div key={idx} className="flex items-center gap-2 text-xs text-[#334155]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D]" />
+                      <span>{feat}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div>
-              <Link href={`/programs/${prog.slug}`}>
-                <Button variant="primary" className="w-full">
-                  Explore Pillar Details <ArrowRight className="w-4 h-4 ml-1" />
-                </Button>
-              </Link>
-            </div>
-          </Card>
+              <div>
+                <Link href={`/programs/${prog.slug}`}>
+                  <Button variant="primary" className="w-full">
+                    Explore Pillar Details <ArrowRight className="w-4 h-4 ml-1" />
+                  </Button>
+                </Link>
+              </div>
+            </TiltCard>
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerContainer>
 
       {/* Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] p-8 lg:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="space-y-2 max-w-xl">
-          <h3 className="text-2xl font-bold">Ready to participate in an expedition?</h3>
-          <p className="text-xs text-[#DBEAFE] leading-relaxed">
-            Check the upcoming events calendar for field jamborees, wilderness navigation trails, and campcraft workshops.
-          </p>
+      <FadeIn direction="up">
+        <div className="rounded-3xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] p-8 lg:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+          <div className="space-y-2 max-w-xl">
+            <h3 className="text-2xl font-bold">Ready to participate in an expedition?</h3>
+            <p className="text-xs text-[#DBEAFE] leading-relaxed">
+              Check the upcoming events calendar for field jamborees, wilderness navigation trails, and campcraft workshops.
+            </p>
+          </div>
+          <div className="flex gap-3">
+            <Link href="/events">
+              <Button variant="yellow" size="md">View Upcoming Events</Button>
+            </Link>
+            <Link href="/membership/apply">
+              <Button variant="outline" size="md" className="bg-transparent border-white text-white hover:bg-white/10">
+                Join as Scout
+              </Button>
+            </Link>
+          </div>
         </div>
-        <div className="flex gap-3">
-          <Link href="/events">
-            <Button variant="yellow" size="md">View Upcoming Events</Button>
-          </Link>
-          <Link href="/membership/apply">
-            <Button variant="outline" size="md" className="bg-transparent border-white text-white hover:bg-white/10">
-              Join as Scout
-            </Button>
-          </Link>
-        </div>
-      </div>
+      </FadeIn>
     </div>
   );
 }
