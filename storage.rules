@@ -1,0 +1,54 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper function to check if request is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to check if the user is the SPN Administrator
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.email == 'admin@spnbd.com' ||
+        request.auth.token.role == 'super_admin'
+      );
+    }
+
+    // Member photos:
+    // Anyone can read profile photos for ID card verification; anyone can upload during registration
+    match /members/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    // General uploads (news images, challenge badges, event photos):
+    // Public can view hosted images; anyone with app or admin can upload
+    match /uploads/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    // News and Badge images
+    match /news/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    match /badges/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    // Default rule:
+    // Allow public read for website assets, allow upload if valid image under 5MB
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if request.resource.size < 5 * 1024 * 1024;
+    }
+  }
+}

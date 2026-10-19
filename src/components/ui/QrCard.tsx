@@ -12,6 +12,9 @@ interface QrCardProps {
   category: string;
   chapter: string;
   validUntil: string;
+  photoUrl?: string;
+  email?: string;
+  phone?: string;
   verificationUrl?: string;
   isDownloadable?: boolean;
 }
@@ -22,15 +25,22 @@ export function QrCard({
   category,
   chapter,
   validUntil,
+  photoUrl,
+  email,
+  phone,
   verificationUrl,
   isDownloadable = true,
 }: QrCardProps) {
   const [dataUrl, setDataUrl] = useState<string>('');
-  const targetUrl = verificationUrl || `https://spn.org/membership/verify/${memberId}`;
+  const targetUrl =
+    verificationUrl ||
+    (typeof window !== 'undefined'
+      ? `${window.location.origin}/membership/verify/${memberId}`
+      : `https://spn.org/membership/verify/${memberId}`);
 
   useEffect(() => {
     QRCode.toDataURL(targetUrl, {
-      width: 240,
+      width: 260,
       margin: 1.5,
       color: {
         dark: '#15803D',
@@ -70,43 +80,57 @@ export function QrCard({
         </div>
         <div className="flex items-center gap-1 text-xs font-semibold text-[#15803D] bg-[#DCFCE7] px-2.5 py-1 rounded-full border border-[#86EFAC]">
           <ShieldCheck className="w-3.5 h-3.5" />
-          Active
+          VERIFIED ACTIVE
+        </div>
+      </div>
+
+      {/* Member Photo & Basic Info Banner */}
+      <div className="mt-4 flex items-center gap-3 bg-white/80 p-3 rounded-2xl border border-[#E2E8F0] shadow-2xs">
+        <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#F1F5F9] border-2 border-[#15803D]/30 shrink-0">
+          {photoUrl ? (
+            <img src={photoUrl} alt={fullName} className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-[#15803D] font-bold text-xl bg-[#DCFCE7]/60">
+              {fullName?.charAt(0) || 'S'}
+            </div>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <span className="text-[10px] font-semibold text-[#64748B] uppercase tracking-wider block">
+            Registered Member
+          </span>
+          <p className="text-base font-bold text-[#1E293B] truncate leading-tight">{fullName}</p>
+          {email && <p className="text-[11px] text-[#64748B] truncate mt-0.5">{email}</p>}
+          {phone && <p className="text-[11px] text-[#15803D] font-medium truncate">{phone}</p>}
         </div>
       </div>
 
       {/* Member Details & QR */}
-      <div className="mt-5 grid grid-cols-5 gap-4 items-center">
-        <div className="col-span-3 space-y-3">
+      <div className="mt-4 grid grid-cols-5 gap-3 items-center">
+        <div className="col-span-3 space-y-2 text-xs">
           <div>
-            <span className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
-              Scout Member
+            <span className="text-[10px] text-[#64748B] uppercase tracking-wider block font-semibold">
+              Unique Member ID
             </span>
-            <p className="text-base font-bold text-[#1E293B] leading-snug">{fullName}</p>
-          </div>
-
-          <div>
-            <span className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
-              Member ID
-            </span>
-            <p className="font-mono text-xs font-bold text-[#2563EB] bg-[#DBEAFE]/50 px-2 py-0.5 rounded inline-block">
+            <p className="font-mono text-sm font-extrabold text-[#2563EB] bg-[#DBEAFE]/60 px-2.5 py-1 rounded-md inline-block border border-[#BFDBFE]">
               {memberId}
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-2 gap-2">
             <div>
               <span className="text-[10px] text-[#64748B] block">Category</span>
-              <span className="font-medium text-[#1E293B]">{category}</span>
+              <span className="font-semibold text-[#1E293B] block truncate">{category}</span>
             </div>
             <div>
               <span className="text-[10px] text-[#64748B] block">Chapter</span>
-              <span className="font-medium text-[#1E293B] truncate block">{chapter}</span>
+              <span className="font-semibold text-[#1E293B] block truncate">{chapter}</span>
             </div>
           </div>
 
           <div>
             <span className="text-[10px] text-[#64748B] block">Valid Until</span>
-            <span className="text-xs font-semibold text-[#15803D]">{validUntil}</span>
+            <span className="text-xs font-bold text-[#15803D]">{validUntil}</span>
           </div>
         </div>
 
@@ -116,7 +140,9 @@ export function QrCard({
           ) : (
             <div className="w-28 h-28 bg-[#F1F5F9] animate-pulse rounded-lg" />
           )}
-          <span className="text-[9px] text-[#64748B] mt-1 font-mono">Scan to Verify</span>
+          <span className="text-[9px] text-[#15803D] font-bold mt-1 font-mono tracking-tight text-center">
+            Scan to Verify
+          </span>
         </div>
       </div>
 

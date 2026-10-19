@@ -3,12 +3,14 @@
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
-import { Lock, LogIn, KeyRound } from 'lucide-react';
+import { Lock, LogIn, KeyRound, ShieldAlert } from 'lucide-react';
 
 function LoginForm() {
   const router = useRouter();
@@ -26,6 +28,7 @@ function LoginForm() {
     setIsLoading(true);
 
     try {
+      // 1. Authenticate with server API session
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -35,6 +38,13 @@ function LoginForm() {
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || 'Login failed');
+      }
+
+      // 2. Also authenticate client-side Firebase Auth
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (fbErr) {
+        console.warn('Firebase client sign-in notice (server session is active):', fbErr);
       }
 
       const roles = data.user?.roles || [];
@@ -72,17 +82,27 @@ function LoginForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="member@spn.org"
+            placeholder="admin@spnbd.com"
           />
 
-          <Input
-            label="Password"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••••••"
-          />
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-bold text-[#1E293B]">Password</label>
+              <Link
+                href="/forgot-password"
+                className="text-xs text-[#2563EB] hover:text-[#1D4ED8] hover:underline font-semibold"
+              >
+                Forgot password? (Reset via Gmail)
+              </Link>
+            </div>
+            <Input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••••"
+            />
+          </div>
 
           <Button type="submit" variant="primary" size="lg" className="w-full" isLoading={isLoading}>
             <LogIn className="w-4 h-4 mr-2" />
@@ -90,28 +110,35 @@ function LoginForm() {
           </Button>
         </form>
 
-        <div className="text-center text-xs text-[#64748B]">
-          Don't have an account yet?{' '}
-          <Link href="/register" className="text-[#15803D] font-bold hover:underline">
-            Register here
+        <div className="flex items-center justify-between text-xs text-[#64748B] pt-2 border-t border-[#F1F5F9]">
+          <span>Don't have an account yet?</span>
+          <Link href="/membership/apply" className="text-[#15803D] font-bold hover:underline">
+            Join SPN & Get ID Card
           </Link>
         </div>
       </Card>
 
-      {/* Demo Test Accounts Helper */}
+      {/* Official Credentials Helper */}
       <Card className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
-        <div className="flex items-center gap-1.5 text-xs font-bold text-[#1E293B]">
-          <KeyRound className="w-3.5 h-3.5 text-[#15803D]" />
-          Quick Test Accounts (Click to Autofill)
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#1E293B]">
+            <KeyRound className="w-3.5 h-3.5 text-[#15803D]" />
+            Configured Accounts (Click to Fill)
+          </div>
+          <Badge variant="mint">Firebase Verified</Badge>
         </div>
         <div className="grid grid-cols-2 gap-2 text-xs">
           <button
             type="button"
-            onClick={() => autofill('admin@spn.org', 'ScoutProtect2026!')}
-            className="p-2 bg-white rounded-lg border border-[#CBD5E1] hover:border-[#15803D] text-left cursor-pointer"
+            onClick={() => autofill('admin@spnbd.com', 'spnbd2024')}
+            className="p-2.5 bg-white rounded-lg border-2 border-[#15803D]/40 hover:border-[#15803D] text-left cursor-pointer transition shadow-2xs col-span-2"
           >
-            <span className="font-bold text-[#1E293B] block">Super Admin</span>
-            <span className="text-[10px] text-[#64748B] font-mono">admin@spn.org</span>
+            <div className="flex items-center justify-between">
+              <span className="font-extrabold text-[#15803D] block text-xs">★ SPN Master Admin (Firebase)</span>
+              <span className="text-[10px] bg-[#DCFCE7] text-[#15803D] font-bold px-1.5 py-0.5 rounded">All Permissions</span>
+            </div>
+            <span className="text-[11px] text-[#1E293B] font-mono font-bold block mt-0.5">admin@spnbd.com</span>
+            <span className="text-[10px] text-[#64748B] font-mono">Password: spnbd2024</span>
           </button>
 
           <button
@@ -119,17 +146,8 @@ function LoginForm() {
             onClick={() => autofill('safeguarding@spn.org', 'ScoutProtect2026!')}
             className="p-2 bg-white rounded-lg border border-[#CBD5E1] hover:border-[#DC2626] text-left cursor-pointer"
           >
-            <span className="font-bold text-[#DC2626] block">Safeguarding Lead</span>
+            <span className="font-bold text-[#DC2626] block">Safeguarding Officer</span>
             <span className="text-[10px] text-[#64748B] font-mono">safeguarding@spn.org</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => autofill('leader@spn.org', 'ScoutProtect2026!')}
-            className="p-2 bg-white rounded-lg border border-[#CBD5E1] hover:border-[#2563EB] text-left cursor-pointer"
-          >
-            <span className="font-bold text-[#2563EB] block">Scout Leader</span>
-            <span className="text-[10px] text-[#64748B] font-mono">leader@spn.org</span>
           </button>
 
           <button
