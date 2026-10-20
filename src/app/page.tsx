@@ -165,9 +165,9 @@ export default async function HomePage() {
                     <ArrowRight className="w-5 h-5 ml-1" />
                   </Button>
                 </Link>
-                <Link href="/programs">
-                  <Button variant="outline" size="lg">
-                    Explore Our Programs
+                <Link href="/representatives">
+                  <Button variant="outline" size="lg" className="border-[#15803D] text-[#15803D] hover:bg-[#DCFCE7]/40 font-semibold">
+                    District Representatives (প্রতিনিধি)
                   </Button>
                 </Link>
               </div>

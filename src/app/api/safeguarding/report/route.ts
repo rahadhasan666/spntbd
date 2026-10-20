@@ -56,7 +56,7 @@ export async function POST(req: Request) {
           incident_location,
           is_escalated,
           escalation_notes
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'reported', $8, $9, $10, $11, $12)
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending', $8, $9, $10, $11, $12)
         RETURNING id, case_reference, created_at`,
         [
           caseReference,
@@ -83,7 +83,7 @@ export async function POST(req: Request) {
         [
           caseId,
           session ? session.userId : null,
-          `Initial report logged with severity: ${severity}. Escalated flag: ${isEscalated}`,
+          `Initial report logged with severity: ${severity}. Status: pending. Escalated flag: ${isEscalated}`,
         ]
       );
 
@@ -99,7 +99,7 @@ export async function POST(req: Request) {
         await client.query(
           `INSERT INTO notifications (user_id, title, message, type)
            VALUES ($1, 'CONFIDENTIAL: New Safeguarding Report', $2, 'urgent')`,
-          [off.id, `Case ${caseReference} has been submitted for immediate triage.`]
+          [off.id, `Case ${caseReference} has been submitted with status 'pending' for immediate triage.`]
         );
       }
 
@@ -108,6 +108,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         success: true,
         caseReference,
+        trackingUrl: `/safeguarding/track?ref=${encodeURIComponent(caseReference)}`,
         message:
           'Your confidential report has been securely registered and assigned directly to the Designated Safeguarding Lead. If anyone is in immediate physical danger, please call 999 or 1098 right away.',
       });

@@ -59,38 +59,6 @@ async function getArticles() {
 export default async function NewsPage() {
   const articles = await getArticles();
 
-  const fallbackArticles = [
-    {
-      title: 'SPN Announces 2026 National Leadership Jamboree Dates',
-      slug: 'national-jamboree-2026-announcement',
-      category: 'Expedition',
-      excerpt: 'Over 250 youth scouts from all eight divisions of Bangladesh will convene in Gazipur for 4 days of pioneering and leadership development.',
-      author_name: 'Editorial Directorate',
-      cover_image_url: 'https://images.unsplash.com/photo-1544717305-2782549b5136',
-      published_at: new Date().toISOString(),
-    },
-    {
-      title: 'Mandatory Two-Deep Safeguarding Standard Implemented for All Chapter Meetings',
-      slug: 'safeguarding-standard-update-2026',
-      category: 'Policy',
-      excerpt: 'All adult leaders must complete verified child protection refresher modules prior to leading outdoor expeditions.',
-      author_name: 'Safeguarding Committee',
-      cover_image_url: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846',
-      published_at: new Date().toISOString(),
-    },
-    {
-      title: 'Sundarbans Coastal Patrol Launches Mangrove Restoration Campaign',
-      slug: 'sundarbans-mangrove-campaign',
-      category: 'Conservation',
-      excerpt: 'Khulna and Chittagong scouts pledge 5,000 native mangrove saplings to safeguard vulnerable tidal riverbanks against erosion.',
-      author_name: 'Environmental Taskforce',
-      cover_image_url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e',
-      published_at: new Date().toISOString(),
-    },
-  ];
-
-  const displayList = articles.length > 0 ? articles : fallbackArticles;
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
       <div className="max-w-3xl space-y-4">
@@ -104,52 +72,59 @@ export default async function NewsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {displayList.map((item: any, i: number) => {
-          const img = item.cover_image_url || item.imageUrl;
-          return (
-            <Card key={item.id || i} hoverEffect className="overflow-hidden flex flex-col justify-between bg-white border border-[#CBD5E1]">
-              <div>
-                {img ? (
-                  <div className="relative w-full h-48 bg-[#F1F5F9] overflow-hidden border-b border-[#E2E8F0]">
-                    <img
-                      src={img}
-                      alt={item.title}
-                      className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                      loading="lazy"
-                    />
+      {articles.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {articles.map((item: any, i: number) => {
+            const img = item.cover_image_url || item.imageUrl;
+            return (
+              <Card key={item.id || i} hoverEffect className="overflow-hidden flex flex-col justify-between bg-white border border-[#CBD5E1]">
+                <div>
+                  {img ? (
+                    <div className="relative w-full h-48 bg-[#F1F5F9] overflow-hidden border-b border-[#E2E8F0]">
+                      <img
+                        src={img}
+                        alt={item.title}
+                        className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                        loading="lazy"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-full h-32 bg-gradient-to-r from-[#DCFCE7] to-[#DBEAFE] flex items-center justify-center text-[#15803D] font-bold text-xs uppercase tracking-wider border-b border-[#E2E8F0]">
+                      SPN Official Dispatch
+                    </div>
+                  )}
+                  <div className="p-6 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Badge variant="mint">{item.category || 'News'}</Badge>
+                      <span className="text-xs text-[#64748B]">
+                        {new Date(item.published_at || item.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold text-[#1E293B] leading-snug">{item.title}</h3>
+                    <p className="text-xs text-[#475569] leading-relaxed line-clamp-3">
+                      {item.excerpt || item.summary}
+                    </p>
                   </div>
-                ) : (
-                  <div className="w-full h-32 bg-gradient-to-r from-[#DCFCE7] to-[#DBEAFE] flex items-center justify-center text-[#15803D] font-bold text-xs uppercase tracking-wider border-b border-[#E2E8F0]">
-                    SPN Official Dispatch
-                  </div>
-                )}
-                <div className="p-6 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Badge variant="mint">{item.category || 'News'}</Badge>
-                    <span className="text-xs text-[#64748B]">
-                      {new Date(item.published_at || item.createdAt).toLocaleDateString()}
+                </div>
+
+                <div className="p-6 pt-0">
+                  <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs text-[#64748B]">
+                    <span>By {item.author_name || item.author || 'SPN Editorial'}</span>
+                    <span className="text-[#15803D] font-semibold flex items-center gap-1">
+                      Verified News <ArrowRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-[#1E293B] leading-snug">{item.title}</h3>
-                  <p className="text-xs text-[#475569] leading-relaxed line-clamp-3">
-                    {item.excerpt || item.summary}
-                  </p>
                 </div>
-              </div>
-
-              <div className="p-6 pt-0">
-                <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs text-[#64748B]">
-                  <span>By {item.author_name || item.author || 'SPN Editorial'}</span>
-                  <span className="text-[#15803D] font-semibold flex items-center gap-1">
-                    Verified News <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </div>
-            </Card>
-          );
-        })}
-      </div>
+              </Card>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="text-center py-16 bg-white rounded-2xl border border-[#CBD5E1] p-8 text-[#64748B]">
+          <p className="text-base font-bold text-[#1E293B] mb-1">No Announcements Published Yet</p>
+          <p className="text-xs">Official dispatches will appear here once published from the SPN administration portal.</p>
+        </div>
+      )}
     </div>
   );
 }

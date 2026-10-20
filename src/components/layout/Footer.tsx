@@ -131,6 +131,7 @@ export function Footer() {
               <li><Link href="/membership" className="hover:text-[#15803D]">Membership Categories</Link></li>
               <li><Link href="/membership/apply" className="hover:text-[#15803D] font-medium text-[#15803D]">Apply Online</Link></li>
               <li><Link href="/membership/verify" className="hover:text-[#2563EB] font-medium text-[#2563EB]">Verify Membership ID</Link></li>
+              <li><Link href="/representatives" className="hover:text-[#15803D] font-semibold text-[#15803D]">Representatives (প্রতিনিধি)</Link></li>
               <li><Link href="/events" className="hover:text-[#15803D]">Events & Camps</Link></li>
               <li><Link href="/training" className="hover:text-[#15803D]">Training Center</Link></li>
               <li><Link href="/awards" className="hover:text-[#15803D]">Badges & Awards</Link></li>

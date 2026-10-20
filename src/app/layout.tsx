@@ -4,6 +4,7 @@ import './globals.css';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { EmergencyBanner } from '@/components/layout/EmergencyBanner';
+import { SplashScreen } from '@/components/layout/SplashScreen';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -70,6 +71,9 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
+        {/* Interactive Splash Screen */}
+        <SplashScreen />
+
         <EmergencyBanner />
         <Navbar />
         <main id="main-content" className="flex-1">

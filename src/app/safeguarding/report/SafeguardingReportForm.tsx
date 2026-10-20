@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
-import { ShieldAlert, CheckCircle2, Lock, AlertTriangle, PhoneCall } from 'lucide-react';
+import { ShieldAlert, CheckCircle2, Lock, AlertTriangle, PhoneCall, Copy, Check, Search, ArrowRight, Clock } from 'lucide-react';
 
 export function SafeguardingReportForm() {
   const [isAnonymous, setIsAnonymous] = useState(false);
@@ -27,6 +27,15 @@ export function SafeguardingReportForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submittedCase, setSubmittedCase] = useState<any>(null);
+  const [hasCopied, setHasCopied] = useState(false);
+
+  const handleCopyCode = () => {
+    if (submittedCase?.caseReference) {
+      navigator.clipboard.writeText(submittedCase.caseReference);
+      setHasCopied(true);
+      setTimeout(() => setHasCopied(false), 2000);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,27 +82,47 @@ export function SafeguardingReportForm() {
 
   if (submittedCase) {
     return (
-      <Card className="p-8 text-center space-y-6 bg-white border-2 border-[#15803D]/30 shadow-xl">
+      <Card className="p-8 text-center space-y-6 bg-white border-2 border-[#15803D]/30 shadow-xl max-w-2xl mx-auto">
         <div className="w-16 h-16 rounded-full bg-[#DCFCE7] text-[#15803D] flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-10 h-10" />
         </div>
-        <div className="space-y-2">
-          <h2 className="text-2xl font-bold text-[#166534]">Confidential Report Registered</h2>
-          <p className="text-xs text-[#64748B]">Case Reference Tracking Code:</p>
-          <p className="font-mono text-xl font-bold text-[#2563EB] bg-[#DBEAFE] px-4 py-2 rounded-xl inline-block">
-            {submittedCase.caseReference}
-          </p>
+        <div className="space-y-3">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D]">
+            <Clock className="w-3.5 h-3.5 text-[#D97706]" />
+            Status: Pending Review (অপেক্ষমাণ)
+          </span>
+
+          <h2 className="text-2xl font-extrabold text-[#166534]">Confidential Report Registered</h2>
+          <p className="text-xs text-[#64748B]">Your Official Case Tracking Code:</p>
+
+          <div className="flex items-center justify-center gap-2">
+            <p className="font-mono text-xl sm:text-2xl font-extrabold text-[#2563EB] bg-[#DBEAFE] px-5 py-2.5 rounded-xl border border-[#93C5FD]">
+              {submittedCase.caseReference}
+            </p>
+            <button
+              onClick={handleCopyCode}
+              className="p-2.5 rounded-xl border border-[#CBD5E1] hover:bg-[#F8FAFC] text-[#64748B] transition-colors"
+              title="Copy Tracking ID"
+            >
+              {hasCopied ? <Check className="w-5 h-5 text-[#15803D]" /> : <Copy className="w-5 h-5" />}
+            </button>
+          </div>
+
           <p className="text-xs text-[#475569] max-w-lg mx-auto leading-relaxed pt-2">
-            Your report has been directly and exclusively assigned to the Designated Safeguarding Lead.
-            Keep this reference code secure. If anyone is in immediate physical danger, contact emergency services (999 or 1098) immediately.
+            Your report has been securely registered in the confidential database and assigned directly to the Designated Safeguarding Lead.
+            Keep this tracking reference code safe to check real-time investigation progress and official review notes.
           </p>
         </div>
-        <div className="flex justify-center gap-4 pt-2">
-          <Link href="/">
-            <Button variant="primary">Return to Homepage</Button>
+
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
+          <Link href={`/safeguarding/track?ref=${encodeURIComponent(submittedCase.caseReference)}`}>
+            <Button variant="primary" size="md" className="gap-2 shadow-xs">
+              <Search className="w-4 h-4" />
+              Track Report Status Now (রিপোর্ট ট্র্যাক করুন)
+            </Button>
           </Link>
           <Link href="/safeguarding">
-            <Button variant="outline">Safeguarding Center</Button>
+            <Button variant="outline" size="md">Safeguarding Center</Button>
           </Link>
         </div>
       </Card>
@@ -102,6 +131,24 @@ export function SafeguardingReportForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
+      {/* Top Tracking Shortcut Banner */}
+      <div className="p-4 rounded-2xl bg-gradient-to-r from-[#DCFCE7]/70 via-[#DBEAFE]/50 to-white border border-[#CBD5E1] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-white text-[#15803D] shadow-2xs">
+            <Search className="w-4 h-4" />
+          </div>
+          <div>
+            <h4 className="font-bold text-xs text-[#1E293B]">Already submitted an incident report?</h4>
+            <p className="text-[11px] text-[#64748B]">Use your unique tracking ID to check review status and administrative actions.</p>
+          </div>
+        </div>
+        <Link href="/safeguarding/track">
+          <Button variant="outline" size="sm" type="button" className="gap-1.5 text-xs bg-white shrink-0">
+            Track Status (রিপোর্ট ট্র্যাকিং) <ArrowRight className="w-3.5 h-3.5" />
+          </Button>
+        </Link>
+      </div>
+
       {errorMessage && (
         <Alert variant="danger" title="Validation Alert">
           {errorMessage}

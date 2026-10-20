@@ -16,6 +16,8 @@ import {
   FileText,
   Clock,
   UserCheck,
+  Trash2,
+  ExternalLink,
 } from 'lucide-react';
 
 interface Props {
@@ -25,11 +27,34 @@ interface Props {
 export function SafeguardingClient({ initialCases }: Props) {
   const [cases, setCases] = useState<any[]>(initialCases);
   const [selectedCase, setSelectedCase] = useState<any | null>(null);
-  const [newStatus, setNewStatus] = useState<string>('investigating');
+  const [newStatus, setNewStatus] = useState<string>('pending');
   const [correctiveActions, setCorrectiveActions] = useState<string>('');
   const [caseNote, setCaseNote] = useState<string>('');
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  const handleDeleteCase = async (caseId: string, caseRef: string) => {
+    if (!confirm(`Are you sure you want to permanently delete safeguarding report "${caseRef}"? This action cannot be reversed.`)) {
+      return;
+    }
+
+    setIsDeleting(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(`/api/admin/safeguarding?id=${caseId}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to delete report');
+
+      setFeedback({ type: 'success', message: `Report "${caseRef}" deleted successfully.` });
+      setCases((prev) => prev.filter((c) => c.id !== caseId));
+      if (selectedCase?.id === caseId) setSelectedCase(null);
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: err.message || 'Error deleting report' });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const handleUpdateCase = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +88,7 @@ export function SafeguardingClient({ initialCases }: Props) {
             : c
         )
       );
-      setSelectedCase((prev: any) => ({ ...prev, status: newStatus }));
+      setSelectedCase((prev: any) => ({ ...prev, status: newStatus, corrective_actions: correctiveActions || prev.corrective_actions }));
       setCaseNote('');
     } catch (err: any) {
       setFeedback({ type: 'error', message: err.message || 'Error updating case' });
@@ -184,28 +209,53 @@ export function SafeguardingClient({ initialCases }: Props) {
                 </div>
               )}
 
+              {/* Reporter Information (if identified) */}
+              {selectedCase.reporter_type !== 'anonymous' && (
+                <div className="p-4 rounded-xl bg-[#F0FDF4] border border-[#86EFAC] text-xs space-y-1">
+                  <span className="font-bold text-[#166534] block">Identified Reporter Contact:</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[#1E293B]">
+                    <div><strong>Name:</strong> {selectedCase.reporter_name || 'N/A'}</div>
+                    <div><strong>Email:</strong> {selectedCase.reporter_email || 'N/A'}</div>
+                    <div><strong>Phone:</strong> {selectedCase.reporter_phone || 'N/A'}</div>
+                  </div>
+                </div>
+              )}
+
               {/* Triage & Corrective Action Form */}
               <form onSubmit={handleUpdateCase} className="space-y-4 pt-4 border-t border-[#E2E8F0]">
-                <h4 className="font-bold text-sm text-[#1E293B]">Safeguarding Action & Status Update</h4>
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-sm text-[#1E293B]">Safeguarding Action & Status Update</h4>
+                  <Link
+                    href={`/safeguarding/track?ref=${encodeURIComponent(selectedCase.case_reference)}`}
+                    target="_blank"
+                    className="inline-flex items-center gap-1 text-xs text-[#2563EB] hover:underline font-semibold"
+                  >
+                    Public Tracking Portal <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
 
                 <Select
-                  label="Case Investigation Status"
+                  label="Case Investigation Status (স্ট্যাটাস)"
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value)}
                   options={[
-                    { value: 'reported', label: 'Reported — Initial receipt' },
-                    { value: 'triaged', label: 'Triaged — Assigned to investigating officer' },
-                    { value: 'investigating', label: 'Investigating — Gathering facts & interviewing' },
-                    { value: 'action_taken', label: 'Action Taken — Corrective measures enacted' },
-                    { value: 'closed', label: 'Closed — Formally resolved and archived' },
+                    { value: 'pending', label: 'Pending Review / অপেক্ষমাণ (Default)' },
+                    { value: 'processing', label: 'Processing & Investigation / তদন্তাধীন' },
+                    { value: 'approved', label: 'Approved & Resolved / গৃহীত ও কার্যকর' },
+                    { value: 'rejected', label: 'Rejected / বাতিল' },
+                    { value: 'reported', label: 'Reported (Legacy)' },
+                    { value: 'triaged', label: 'Triaged (Legacy)' },
+                    { value: 'investigating', label: 'Investigating (Legacy)' },
+                    { value: 'action_taken', label: 'Action Taken (Legacy)' },
+                    { value: 'closed', label: 'Closed (Legacy)' },
                   ]}
                 />
 
                 <Textarea
-                  label="Documented Corrective Actions"
+                  label="Documented Corrective Actions & Feedback (পাবলিক ট্র্যাকিং পেজে প্রদর্শন যোগ্য)"
                   value={correctiveActions}
                   onChange={(e) => setCorrectiveActions(e.target.value)}
-                  placeholder="Detail protective measures taken (e.g. suspension, referral to Child Protection authorities, policy refresher)."
+                  placeholder="Detail protective measures taken or official resolution note that the user will see when tracking their report."
                 />
 
                 <Input
@@ -215,9 +265,23 @@ export function SafeguardingClient({ initialCases }: Props) {
                   placeholder="Brief summary of action logged in immutable case audit trail"
                 />
 
-                <Button type="submit" variant="danger" size="md" isLoading={isUpdating}>
-                  Record Safeguarding Action
-                </Button>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <Button type="submit" variant="danger" size="md" isLoading={isUpdating}>
+                    Record Safeguarding Action
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="md"
+                    onClick={() => handleDeleteCase(selectedCase.id, selectedCase.case_reference)}
+                    isLoading={isDeleting}
+                    className="text-[#DC2626] border-[#FCA5A5] hover:bg-[#FEF2F2] gap-1.5"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Delete Report (মুছে ফেলুন)
+                  </Button>
+                </div>
               </form>
             </Card>
           ) : (

@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
-import { Lock, LogIn, KeyRound, ShieldAlert } from 'lucide-react';
+import { Lock, LogIn } from 'lucide-react';
 
 function LoginForm() {
   const router = useRouter();
@@ -36,7 +36,7 @@ function LoginForm() {
           const ipJson = await ipRes.json();
           clientPublicIp = ipJson.ip || '';
         }
-      } catch (e) {}
+      } catch (e) { }
 
       // 2. Authenticate with server API session
       const res = await fetch('/api/auth/login', {
@@ -71,11 +71,6 @@ function LoginForm() {
     }
   };
 
-  const autofill = (userEmail: string, userPass: string) => {
-    setEmail(userEmail);
-    setPassword(userPass);
-  };
-
   return (
     <div className="space-y-6">
       <Card className="p-8 bg-white border border-[#CBD5E1] shadow-lg space-y-6">
@@ -92,7 +87,7 @@ function LoginForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="admin@spnbd.com"
+            placeholder="name@example.com"
           />
 
           <div>
@@ -125,49 +120,6 @@ function LoginForm() {
           <Link href="/membership/apply" className="text-[#15803D] font-bold hover:underline">
             Join SPN & Get ID Card
           </Link>
-        </div>
-      </Card>
-
-      {/* Official Credentials Helper */}
-      <Card className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#1E293B]">
-            <KeyRound className="w-3.5 h-3.5 text-[#15803D]" />
-            Configured Accounts (Click to Fill)
-          </div>
-          <Badge variant="mint">Firebase Verified</Badge>
-        </div>
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <button
-            type="button"
-            onClick={() => autofill('admin@spnbd.com', 'spnbd2024')}
-            className="p-2.5 bg-white rounded-lg border-2 border-[#15803D]/40 hover:border-[#15803D] text-left cursor-pointer transition shadow-2xs col-span-2"
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-extrabold text-[#15803D] block text-xs">★ SPN Master Admin (Firebase)</span>
-              <span className="text-[10px] bg-[#DCFCE7] text-[#15803D] font-bold px-1.5 py-0.5 rounded">All Permissions</span>
-            </div>
-            <span className="text-[11px] text-[#1E293B] font-mono font-bold block mt-0.5">admin@spnbd.com</span>
-            <span className="text-[10px] text-[#64748B] font-mono">Password: spnbd2024</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => autofill('safeguarding@spn.org', 'ScoutProtect2026!')}
-            className="p-2 bg-white rounded-lg border border-[#CBD5E1] hover:border-[#DC2626] text-left cursor-pointer"
-          >
-            <span className="font-bold text-[#DC2626] block">Safeguarding Officer</span>
-            <span className="text-[10px] text-[#64748B] font-mono">safeguarding@spn.org</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => autofill('member@spn.org', 'ScoutProtect2026!')}
-            className="p-2 bg-white rounded-lg border border-[#CBD5E1] hover:border-[#15803D] text-left cursor-pointer"
-          >
-            <span className="font-bold text-[#15803D] block">Youth Member</span>
-            <span className="text-[10px] text-[#64748B] font-mono">member@spn.org</span>
-          </button>
         </div>
       </Card>
     </div>

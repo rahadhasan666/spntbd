@@ -72,6 +72,13 @@ export default async function AdminDashboardPage() {
     }
   } catch (e) {}
 
+  // Fetch initial SPN members & representatives
+  let initialMembers: any[] = [];
+  try {
+    const { getAllSpnMembers } = await import('@/lib/spnMembers');
+    initialMembers = await getAllSpnMembers();
+  } catch (e) {}
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
       {/* Header */}
@@ -90,16 +97,16 @@ export default async function AdminDashboardPage() {
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
-          label="Registered Users"
-          value={stats.total_users || 0}
-          description="Total authenticated accounts"
+          label="Registered Members"
+          value={initialMembers.length || stats.total_users || 0}
+          description="Members in central database"
           icon={<Users className="w-5 h-5" />}
         />
         <StatCard
-          label="Active Members"
-          value={stats.active_members || 0}
-          description="Issued verified ID credentials"
-          icon={<ShieldCheck className="w-5 h-5" />}
+          label="Official Representatives"
+          value={initialMembers.filter((m) => m.isProtinidhi).length}
+          description="Designated district protinidhi"
+          icon={<ShieldCheck className="w-5 h-5 text-[#15803D]" />}
         />
         <StatCard
           label="Newsletter Subscribers"
@@ -121,6 +128,7 @@ export default async function AdminDashboardPage() {
         events={evRes.rows}
         auditLogs={auditRes.rows}
         userRoles={user.roles}
+        initialMembers={initialMembers}
       />
     </div>
   );

@@ -66,6 +66,24 @@ export async function POST(req: Request) {
         [userId, userId, JSON.stringify({ email: email.toLowerCase(), role: targetRoleName })]
       );
 
+      // Synchronize account to Firebase Authentication
+      try {
+        await fetch(
+          `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=AIzaSyAZ3ZXe4glnZZ6a6NTcZegeiYagWW6FRpQ`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: email.toLowerCase(),
+              password,
+              returnSecureToken: false,
+            }),
+          }
+        );
+      } catch (fbErr) {
+        console.warn('Firebase Auth account sync notice:', fbErr);
+      }
+
       await client.query('COMMIT');
 
       // Sign session token and set cookie
