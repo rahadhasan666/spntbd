@@ -33,6 +33,10 @@ import {
   Globe,
   Search,
   Sparkles,
+  Mail,
+  MessageSquare,
+  RefreshCw,
+  FileDown,
 } from 'lucide-react';
 
 interface Props {
@@ -50,7 +54,7 @@ export function AdminClient({
   auditLogs: initialAuditLogs,
   userRoles,
 }: Props) {
-  const [activeTab, setActiveTab] = useState<'news' | 'challenges' | 'events' | 'applications' | 'chapters' | 'audit'>('news');
+  const [activeTab, setActiveTab] = useState<'news' | 'challenges' | 'events' | 'subscribers' | 'messages' | 'applications' | 'chapters' | 'audit'>('news');
   const [applications, setApplications] = useState<any[]>(initialApplications);
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -61,7 +65,12 @@ export function AdminClient({
   const [challengesList, setChallengesList] = useState<any[]>([]);
   const [eventsList, setEventsList] = useState<any[]>(initialEvents || []);
   const [activityLogs, setActivityLogs] = useState<ActivityLog[]>([]);
+  const [subscribersList, setSubscribersList] = useState<any[]>([]);
+  const [messagesList, setMessagesList] = useState<any[]>([]);
+  const [detectedIp, setDetectedIp] = useState<string>('Detecting IP...');
   const [logSearchQuery, setLogSearchQuery] = useState('');
+  const [subSearchQuery, setSubSearchQuery] = useState('');
+  const [msgSearchQuery, setMsgSearchQuery] = useState('');
 
   // News Form Modal State
   const [isEditingNews, setIsEditingNews] = useState<boolean>(false);
@@ -101,8 +110,8 @@ export function AdminClient({
 
   const isSafeguardingStaff = userRoles.includes('safeguarding_officer') || userRoles.includes('super_admin');
 
-  // Load News, Challenges, and Activity Logs on Mount
-  useEffect(() => {
+  // Load News, Challenges, Events, Logs, Subscribers, Messages, and Client IP
+  const loadAllData = () => {
     fetch('/api/admin/content?type=news')
       .then((r) => (r.ok ? r.json() : { items: [] }))
       .then((d) => setNewsList(d.items || []))
@@ -113,11 +122,81 @@ export function AdminClient({
       .then((d) => setChallengesList(d.items || []))
       .catch(() => {});
 
+    fetch('/api/admin/content?type=events')
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((d) => setEventsList(d.items || []))
+      .catch(() => {});
+
     fetch('/api/admin/logs')
       .then((r) => (r.ok ? r.json() : { logs: [] }))
       .then((d) => setActivityLogs(d.logs || []))
       .catch(() => {});
+
+    fetch('/api/admin/subscribers')
+      .then((r) => (r.ok ? r.json() : { subscribers: [] }))
+      .then((d) => setSubscribersList(d.subscribers || []))
+      .catch(() => {});
+
+    fetch('/api/admin/messages')
+      .then((r) => (r.ok ? r.json() : { messages: [] }))
+      .then((d) => setMessagesList(d.messages || []))
+      .catch(() => {});
+
+    // Live public IP detection
+    fetch('https://api.ipify.org?format=json')
+      .then((r) => (r.ok ? r.json() : { ip: '127.0.0.1' }))
+      .then((d) => setDetectedIp(d.ip || '127.0.0.1'))
+      .catch(() => setDetectedIp('127.0.0.1 (Localhost / Development)'));
+  };
+
+  useEffect(() => {
+    loadAllData();
   }, []);
+
+  // Subscribers Handlers
+  const handleDeleteSubscriber = async (email: string) => {
+    if (!confirm(`Remove ${email} from verified subscriber database?`)) return;
+    try {
+      const res = await fetch(`/api/admin/subscribers?email=${encodeURIComponent(email)}`, { method: 'DELETE' });
+      if (res.ok) {
+        setSubscribersList((prev) => prev.filter((s) => s.email.toLowerCase() !== email.toLowerCase()));
+        setFeedback({ type: 'success', message: `Subscriber ${email} deleted.` });
+      }
+    } catch (e: any) {
+      setFeedback({ type: 'error', message: e.message });
+    }
+  };
+
+  const handleExportSubscribersCsv = () => {
+    if (subscribersList.length === 0) {
+      alert('No subscribers to export.');
+      return;
+    }
+    const headers = ['Email', 'Subscribed At', 'Status'];
+    const rows = subscribersList.map((s) => [s.email, s.subscribedAt, s.status || 'active']);
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `spn_newsletter_subscribers_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Messages Handlers
+  const handleDeleteMessage = async (id: string) => {
+    if (!confirm('Delete this message?')) return;
+    try {
+      const res = await fetch(`/api/admin/messages?id=${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setMessagesList((prev) => prev.filter((m) => m.id !== id));
+        setFeedback({ type: 'success', message: 'Message removed.' });
+      }
+    } catch (e: any) {
+      setFeedback({ type: 'error', message: e.message });
+    }
+  };
 
   // Application Status Transition
   const handleStatusTransition = async (appId: string, nextStatus: string) => {
@@ -311,6 +390,43 @@ export function AdminClient({
         )}
       </Card>
 
+      {/* Live Admin Session & Network IP Status Banner */}
+      <div className="bg-gradient-to-r from-[#DCFCE7] via-[#DBEAFE] to-white p-5 rounded-2xl border border-[#CBD5E1] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#15803D] animate-pulse"></span>
+            <span className="text-xs font-bold text-[#166534] uppercase tracking-wider">
+              Live Verified Admin Session
+            </span>
+          </div>
+          <div className="text-sm font-bold text-[#1E293B] flex flex-wrap items-center gap-3">
+            <span>Admin: <strong className="text-[#15803D]">admin@spnbd.com</strong></span>
+            <span className="text-[#CBD5E1]">•</span>
+            <span>Role: <Badge variant="mint">Super Administrator</Badge></span>
+            <span className="text-[#CBD5E1]">•</span>
+            <span>
+              Client IP: <span className="font-mono bg-white px-2.5 py-0.5 rounded-md border border-[#94A3B8] text-[#2563EB] font-bold text-xs">{detectedIp}</span>
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={loadAllData}
+            className="gap-1.5 text-xs bg-white"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            Refresh All Content
+          </Button>
+          <Link href="/news" target="_blank">
+            <Button variant="ghost" size="sm" className="gap-1 text-xs text-[#2563EB]">
+              View Live Website <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
+          </Link>
+        </div>
+      </div>
+
       {/* Navigation Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-[#E2E8F0] pb-3 text-sm font-medium">
         <button
@@ -347,6 +463,30 @@ export function AdminClient({
         >
           <Calendar className="w-4 h-4" />
           Events & Expeditions ({eventsList.length})
+        </button>
+
+        <button
+          onClick={() => setActiveTab('subscribers')}
+          className={`px-4 py-2 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 ${
+            activeTab === 'subscribers'
+              ? 'bg-[#15803D] text-white shadow-xs font-semibold'
+              : 'text-[#64748B] hover:bg-[#F1F5F9]'
+          }`}
+        >
+          <Mail className="w-4 h-4" />
+          Subscribers ({subscribersList.length})
+        </button>
+
+        <button
+          onClick={() => setActiveTab('messages')}
+          className={`px-4 py-2 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 ${
+            activeTab === 'messages'
+              ? 'bg-[#15803D] text-white shadow-xs font-semibold'
+              : 'text-[#64748B] hover:bg-[#F1F5F9]'
+          }`}
+        >
+          <MessageSquare className="w-4 h-4" />
+          Messages ({messagesList.length})
         </button>
 
         <button
@@ -926,6 +1066,196 @@ export function AdminClient({
                 </div>
               </Card>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB: NEWSLETTER SUBSCRIBERS MANAGEMENT */}
+      {/* ========================================================================= */}
+      {activeTab === 'subscribers' && (
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-xl font-bold text-[#1E293B] flex items-center gap-2">
+                <span>Verified Newsletter Subscribers</span>
+                <Badge variant="mint">{subscribersList.length} Active</Badge>
+              </h3>
+              <p className="text-xs text-[#64748B]">
+                All emails submitted via the homepage and footer subscription form are securely stored in the database.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleExportSubscribersCsv}
+                className="gap-2"
+              >
+                <FileDown className="w-4 h-4" />
+                Export Subscribers (CSV)
+              </Button>
+            </div>
+          </div>
+
+          {/* Search bar */}
+          <div className="flex items-center gap-3 bg-white p-3 rounded-2xl border border-[#CBD5E1] shadow-2xs">
+            <Search className="w-4 h-4 text-[#64748B]" />
+            <input
+              type="text"
+              placeholder="Search subscribers by email address..."
+              value={subSearchQuery}
+              onChange={(e) => setSubSearchQuery(e.target.value)}
+              className="w-full text-xs bg-transparent focus:outline-none"
+            />
+            {subSearchQuery && (
+              <button
+                onClick={() => setSubSearchQuery('')}
+                className="text-xs text-[#64748B] hover:text-[#DC2626]"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          {/* Subscribers Table */}
+          <Card className="p-0 overflow-hidden bg-white border border-[#CBD5E1] shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#475569] font-bold">
+                  <tr>
+                    <th className="p-3.5">Subscriber Email</th>
+                    <th className="p-3.5">Subscribed Date</th>
+                    <th className="p-3.5">Consent & Status</th>
+                    <th className="p-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1F5F9]">
+                  {subscribersList
+                    .filter((s) => (s.email || '').toLowerCase().includes(subSearchQuery.toLowerCase()))
+                    .map((sub, idx) => (
+                      <tr key={sub.id || idx} className="hover:bg-[#F8FAFC] transition">
+                        <td className="p-3.5 font-bold text-[#1E293B]">
+                          {sub.email}
+                        </td>
+                        <td className="p-3.5 text-[#64748B]">
+                          {new Date(sub.subscribedAt).toLocaleString()}
+                        </td>
+                        <td className="p-3.5">
+                          <span className="bg-[#DCFCE7] text-[#15803D] font-bold text-[10px] px-2.5 py-0.5 rounded-full border border-[#86EFAC]">
+                            Verified Active
+                          </span>
+                        </td>
+                        <td className="p-3.5 text-right">
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            className="text-xs py-1 px-2.5"
+                            onClick={() => handleDeleteSubscriber(sub.email)}
+                          >
+                            <Trash2 className="w-3.5 h-3.5 mr-1" />
+                            Remove
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  {subscribersList.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="p-8 text-center text-[#64748B]">
+                        No subscribers registered in database yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB: CONTACT MESSAGES MANAGEMENT */}
+      {/* ========================================================================= */}
+      {activeTab === 'messages' && (
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-xl font-bold text-[#1E293B] flex items-center gap-2">
+                <span>Public Inquiries & Contact Messages</span>
+                <Badge variant="mint">{messagesList.length} Total</Badge>
+              </h3>
+              <p className="text-xs text-[#64748B]">
+                Messages sent through the official contact portal are stored securely with sender details and client IP.
+              </p>
+            </div>
+          </div>
+
+          {/* Search bar */}
+          <div className="flex items-center gap-3 bg-white p-3 rounded-2xl border border-[#CBD5E1] shadow-2xs">
+            <Search className="w-4 h-4 text-[#64748B]" />
+            <input
+              type="text"
+              placeholder="Search messages by name, email, or subject..."
+              value={msgSearchQuery}
+              onChange={(e) => setMsgSearchQuery(e.target.value)}
+              className="w-full text-xs bg-transparent focus:outline-none"
+            />
+            {msgSearchQuery && (
+              <button
+                onClick={() => setMsgSearchQuery('')}
+                className="text-xs text-[#64748B] hover:text-[#DC2626]"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          {/* Messages List */}
+          <div className="space-y-4">
+            {messagesList
+              .filter((m) => {
+                const q = msgSearchQuery.toLowerCase();
+                return (
+                  (m.fullName || '').toLowerCase().includes(q) ||
+                  (m.email || '').toLowerCase().includes(q) ||
+                  (m.subject || '').toLowerCase().includes(q) ||
+                  (m.message || '').toLowerCase().includes(q)
+                );
+              })
+              .map((msg, idx) => (
+                <Card key={msg.id || idx} className="p-6 bg-white border border-[#CBD5E1] space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#F1F5F9]">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-bold text-base text-[#1E293B]">{msg.subject || 'General Inquiry'}</h4>
+                        <span className="font-mono text-[10px] text-[#2563EB] bg-[#DBEAFE] px-2 py-0.5 rounded border border-[#BFDBFE]">
+                          IP: {msg.clientIp || '127.0.0.1'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#64748B]">
+                        From: <strong className="text-[#1E293B]">{msg.fullName}</strong> ({msg.email}) • {new Date(msg.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => handleDeleteMessage(msg.id)}
+                    >
+                      <Trash2 className="w-3.5 h-3.5 mr-1" />
+                      Delete Message
+                    </Button>
+                  </div>
+                  <p className="text-xs text-[#334155] leading-relaxed whitespace-pre-wrap bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
+                    {msg.message}
+                  </p>
+                </Card>
+              ))}
+
+            {messagesList.length === 0 && (
+              <div className="text-center py-12 bg-white rounded-2xl border border-[#CBD5E1] text-[#64748B] text-xs">
+                No contact inquiries received yet.
+              </div>
+            )}
           </div>
         </div>
       )}

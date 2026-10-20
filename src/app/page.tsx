@@ -39,15 +39,61 @@ async function getHomeData() {
         (SELECT count(*) FROM events WHERE is_published = TRUE) as event_count
     `);
 
-    const eventsRes = await pool.query(`
-      SELECT e.id, e.title, e.slug, e.category, e.location_name, e.start_time, e.capacity, e.registered_count,
-             c.name as chapter_name
-      FROM events e
-      LEFT JOIN chapters c ON c.id = e.chapter_id
-      WHERE e.is_published = TRUE
-      ORDER BY e.start_time ASC
-      LIMIT 3
-    `);
+    let events: any[] = [];
+    try {
+      const eventsRes = await pool.query(`
+        SELECT e.id, e.title, e.slug, e.category, e.location_name, e.start_time, e.capacity, e.registered_count,
+               c.name as chapter_name
+        FROM events e
+        LEFT JOIN chapters c ON c.id = e.chapter_id
+        WHERE e.is_published = TRUE
+        ORDER BY e.start_time ASC
+        LIMIT 3
+      `);
+      events = eventsRes.rows;
+    } catch (e) {}
+
+    // Fallback or merge from spn_admin_content if few events
+    if (events.length === 0) {
+      try {
+        const adminEvRes = await pool.query(
+          `SELECT id, title, data, created_at FROM spn_admin_content WHERE content_type = 'events' ORDER BY created_at DESC LIMIT 3`
+        );
+        events = adminEvRes.rows.map((r) => ({
+          id: r.id,
+          title: r.title || r.data?.title,
+          slug: r.data?.slug || r.id,
+          category: r.data?.category || 'Expedition',
+          location_name: r.data?.locationName || 'National Headquarters, Dhaka',
+          start_time: r.data?.startTime || r.created_at,
+          capacity: r.data?.capacity || 50,
+          registered_count: 0,
+        }));
+      } catch (e) {}
+    }
+
+    // Latest News from admin content
+    let news: any[] = [];
+    try {
+      const newsRes = await pool.query(
+        `SELECT id, title, data, created_at FROM spn_admin_content WHERE content_type = 'news' ORDER BY created_at DESC LIMIT 3`
+      );
+      if (newsRes.rows.length > 0) {
+        news = newsRes.rows.map((r) => ({
+          id: r.id,
+          title: r.title || r.data?.title,
+          category: r.data?.category || 'Announcements',
+          summary: r.data?.summary || r.data?.excerpt || '',
+          imageUrl: r.data?.imageUrl,
+          createdAt: r.created_at,
+        }));
+      } else {
+        const artRes = await pool.query(
+          `SELECT id, title, category, excerpt as summary, cover_image_url as "imageUrl", published_at as "createdAt" FROM articles ORDER BY published_at DESC LIMIT 3`
+        );
+        news = artRes.rows;
+      }
+    } catch (e) {}
 
     const chaptersRes = await pool.query(`
       SELECT id, name, code, region, division, meeting_hub_address
@@ -65,7 +111,8 @@ async function getHomeData() {
 
     return {
       stats: statsRes.rows[0],
-      events: eventsRes.rows,
+      events,
+      news,
       chapters: chaptersRes.rows,
       partners: partnersRes.rows,
     };
@@ -74,6 +121,7 @@ async function getHomeData() {
     return {
       stats: { chapter_count: '4', member_count: '1', course_count: '3', event_count: '2' },
       events: [],
+      news: [],
       chapters: [],
       partners: [],
     };
@@ -81,7 +129,7 @@ async function getHomeData() {
 }
 
 export default async function HomePage() {
-  const { stats, events, chapters, partners } = await getHomeData();
+  const { stats, events, news, chapters, partners } = await getHomeData();
 
   return (
     <div className="space-y-24 pb-20">
@@ -446,6 +494,70 @@ export default async function HomePage() {
             Upcoming season schedule will be announced shortly.
           </div>
         )}
+      </section>
+
+      {/* Latest News & Field Dispatches (From Admin Panel) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <FadeIn direction="up" className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div>
+            <span className="text-xs font-bold text-[#15803D] uppercase tracking-wider">
+              Dispatches & Announcements
+            </span>
+            <h2 className="text-3xl font-extrabold text-[#1E293B] tracking-tight">
+              Latest News & Field Updates
+            </h2>
+          </div>
+          <Link href="/news">
+            <Button variant="outline" size="sm">
+              Read All News <ArrowRight className="w-4 h-4 ml-1" />
+            </Button>
+          </Link>
+        </FadeIn>
+
+        {news.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {news.map((n: any, idx: number) => (
+              <Card key={n.id || idx} hoverEffect className="overflow-hidden flex flex-col justify-between bg-white border border-[#CBD5E1]">
+                <div>
+                  {n.imageUrl ? (
+                    <div className="w-full h-44 bg-[#F1F5F9] overflow-hidden border-b border-[#E2E8F0]">
+                      <img
+                        src={n.imageUrl}
+                        alt={n.title}
+                        className="w-full h-full object-cover transition duration-300 hover:scale-105"
+                        loading="lazy"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-full h-28 bg-gradient-to-r from-[#DCFCE7] to-[#DBEAFE] flex items-center justify-center text-[#15803D] font-bold text-xs uppercase tracking-wider border-b border-[#E2E8F0]">
+                      SPN Official Dispatch
+                    </div>
+                  )}
+                  <div className="p-5 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Badge variant="mint">{n.category || 'News'}</Badge>
+                      <span className="text-xs text-[#64748B]">
+                        {new Date(n.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <h3 className="font-bold text-base text-[#1E293B] leading-snug line-clamp-2">{n.title}</h3>
+                    <p className="text-xs text-[#475569] leading-relaxed line-clamp-3">
+                      {n.summary}
+                    </p>
+                  </div>
+                </div>
+                <div className="p-5 pt-0">
+                  <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs text-[#64748B]">
+                    <span>Official SPN Dispatch</span>
+                    <Link href="/news" className="text-[#15803D] font-semibold hover:underline flex items-center gap-1">
+                      Read Details <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        ) : null}
       </section>
 
       {/* Chapters Discovery */}

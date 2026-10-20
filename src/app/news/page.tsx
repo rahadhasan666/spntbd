@@ -7,21 +7,53 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Calendar, User, ArrowRight } from 'lucide-react';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export const metadata = {
   title: 'News & Announcements',
   description: 'Official news updates, jamboree dispatches, and organizational announcements from Scout Protective Network.',
 };
 
 async function getArticles() {
+  const itemsMap = new Map<string, any>();
+
+  // 1. Fetch from spn_admin_content
   try {
-    const res = await pool.query(
-      `SELECT * FROM articles WHERE status = 'published' ORDER BY published_at DESC LIMIT 10`
+    const adminRes = await pool.query(
+      `SELECT id, title, data, created_at FROM spn_admin_content WHERE content_type = 'news' ORDER BY created_at DESC`
     );
-    return res.rows;
+    for (const row of adminRes.rows) {
+      itemsMap.set(row.id, {
+        id: row.id,
+        title: row.title || row.data?.title,
+        category: row.data?.category || 'Announcements',
+        excerpt: row.data?.summary || row.data?.excerpt || '',
+        content: row.data?.content || '',
+        author_name: row.data?.author || 'SPN Editorial Directorate',
+        cover_image_url: row.data?.imageUrl || row.data?.cover_image_url,
+        published_at: row.created_at || new Date().toISOString(),
+      });
+    }
   } catch (err) {
-    console.error('Error fetching articles:', err);
-    return [];
+    console.warn('Error fetching news from spn_admin_content:', err);
   }
+
+  // 2. Fetch from articles table
+  try {
+    const artRes = await pool.query(
+      `SELECT id, title, category, excerpt, content, author_name, cover_image_url, published_at FROM articles WHERE status = 'published' ORDER BY published_at DESC LIMIT 20`
+    );
+    for (const art of artRes.rows) {
+      if (!itemsMap.has(String(art.id))) {
+        itemsMap.set(String(art.id), art);
+      }
+    }
+  } catch (err) {
+    console.warn('Error fetching articles from db:', err);
+  }
+
+  return Array.from(itemsMap.values());
 }
 
 export default async function NewsPage() {
@@ -34,6 +66,7 @@ export default async function NewsPage() {
       category: 'Expedition',
       excerpt: 'Over 250 youth scouts from all eight divisions of Bangladesh will convene in Gazipur for 4 days of pioneering and leadership development.',
       author_name: 'Editorial Directorate',
+      cover_image_url: 'https://images.unsplash.com/photo-1544717305-2782549b5136',
       published_at: new Date().toISOString(),
     },
     {
@@ -42,6 +75,7 @@ export default async function NewsPage() {
       category: 'Policy',
       excerpt: 'All adult leaders must complete verified child protection refresher modules prior to leading outdoor expeditions.',
       author_name: 'Safeguarding Committee',
+      cover_image_url: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846',
       published_at: new Date().toISOString(),
     },
     {
@@ -50,6 +84,7 @@ export default async function NewsPage() {
       category: 'Conservation',
       excerpt: 'Khulna and Chittagong scouts pledge 5,000 native mangrove saplings to safeguard vulnerable tidal riverbanks against erosion.',
       author_name: 'Environmental Taskforce',
+      cover_image_url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e',
       published_at: new Date().toISOString(),
     },
   ];
@@ -70,26 +105,50 @@ export default async function NewsPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {displayList.map((item: any, i: number) => (
-          <Card key={i} hoverEffect className="p-6 flex flex-col justify-between space-y-4 bg-white border border-[#CBD5E1]">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <Badge variant="mint">{item.category}</Badge>
-                <span className="text-xs text-[#64748B]">
-                  {new Date(item.published_at).toLocaleDateString()}
-                </span>
+        {displayList.map((item: any, i: number) => {
+          const img = item.cover_image_url || item.imageUrl;
+          return (
+            <Card key={item.id || i} hoverEffect className="overflow-hidden flex flex-col justify-between bg-white border border-[#CBD5E1]">
+              <div>
+                {img ? (
+                  <div className="relative w-full h-48 bg-[#F1F5F9] overflow-hidden border-b border-[#E2E8F0]">
+                    <img
+                      src={img}
+                      alt={item.title}
+                      className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                      loading="lazy"
+                    />
+                  </div>
+                ) : (
+                  <div className="w-full h-32 bg-gradient-to-r from-[#DCFCE7] to-[#DBEAFE] flex items-center justify-center text-[#15803D] font-bold text-xs uppercase tracking-wider border-b border-[#E2E8F0]">
+                    SPN Official Dispatch
+                  </div>
+                )}
+                <div className="p-6 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Badge variant="mint">{item.category || 'News'}</Badge>
+                    <span className="text-xs text-[#64748B]">
+                      {new Date(item.published_at || item.createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold text-[#1E293B] leading-snug">{item.title}</h3>
+                  <p className="text-xs text-[#475569] leading-relaxed line-clamp-3">
+                    {item.excerpt || item.summary}
+                  </p>
+                </div>
               </div>
-              <h3 className="text-lg font-bold text-[#1E293B] leading-snug">{item.title}</h3>
-              <p className="text-xs text-[#475569] leading-relaxed">{item.excerpt}</p>
-            </div>
-            <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs text-[#64748B]">
-              <span>By {item.author_name}</span>
-              <span className="text-[#15803D] font-medium flex items-center gap-1">
-                Read Dispatch <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-          </Card>
-        ))}
+
+              <div className="p-6 pt-0">
+                <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs text-[#64748B]">
+                  <span>By {item.author_name || item.author || 'SPN Editorial'}</span>
+                  <span className="text-[#15803D] font-semibold flex items-center gap-1">
+                    Verified News <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </div>
+            </Card>
+          );
+        })}
       </div>
     </div>
   );

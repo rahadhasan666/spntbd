@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
       updatedAt: new Date().toISOString(),
     };
 
-    // 1. Save to Local PostgreSQL dual-persistence
+    // 1. Save to Local PostgreSQL dual-persistence table
     try {
       await pool.query(
         `INSERT INTO spn_admin_content (id, content_type, title, data, created_at, updated_at)
@@ -101,14 +101,85 @@ export async function POST(req: NextRequest) {
       console.warn('Postgres write error for spn_admin_content:', pgErr);
     }
 
-    // 2. Save to Firestore
+    // 2. Synchronize to native tables so website pages update immediately
+    if (type === 'news') {
+      try {
+        const slug = (body.title || id)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .slice(0, 80) + '-' + Date.now().toString().slice(-4);
+
+        await pool.query(
+          `INSERT INTO articles (title, slug, category, excerpt, content, author_name, cover_image_url, status, published_at, created_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, 'published', NOW(), NOW())
+           ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, excerpt = EXCLUDED.excerpt, content = EXCLUDED.content, cover_image_url = EXCLUDED.cover_image_url`,
+          [
+            body.title || 'Untitled Dispatch',
+            slug,
+            body.category || 'News',
+            body.summary || body.title || '',
+            body.content || body.summary || '',
+            body.author || 'SPN Editorial',
+            body.imageUrl || null,
+          ]
+        );
+      } catch (artErr) {
+        console.warn('Sync to articles error:', artErr);
+      }
+    } else if (type === 'events') {
+      try {
+        const slug = (body.title || id)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .slice(0, 80) + '-' + Date.now().toString().slice(-4);
+        const startTime = body.startTime ? new Date(body.startTime) : new Date(Date.now() + 86400000);
+        const endTime = body.endTime ? new Date(body.endTime) : new Date(Date.now() + 86400000 * 3);
+
+        await pool.query(
+          `INSERT INTO events (title, slug, category, location_name, start_time, end_time, capacity, registration_deadline, description, is_published)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE)
+           ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, location_name = EXCLUDED.location_name, description = EXCLUDED.description`,
+          [
+            body.title || 'Scout Expedition',
+            slug,
+            body.category || 'Expedition',
+            body.locationName || body.location || 'National Headquarters, Dhaka',
+            startTime,
+            endTime,
+            Number(body.capacity) || 50,
+            startTime,
+            body.description || 'Official SPN outdoor scout gathering and expedition.',
+          ]
+        );
+      } catch (evErr) {
+        console.warn('Sync to events error:', evErr);
+      }
+    } else if (type === 'challenges') {
+      try {
+        await pool.query(
+          `INSERT INTO awards (title, category, badge_icon, criteria, required_hours)
+           VALUES ($1, $2, $3, $4, $5)`,
+          [
+            body.title || 'Scout Honor Badge',
+            body.category || 'Outdoor Skills',
+            body.badgeIcon || body.badgeName || 'Award',
+            body.criteria || body.description || 'Complete required proficiency exercises.',
+            Number(body.requiredHours || body.points) || 15,
+          ]
+        );
+      } catch (awErr) {
+        console.warn('Sync to awards error:', awErr);
+      }
+    }
+
+    // 3. Save to Firestore
     try {
       await setDoc(doc(db, type, id), docData);
     } catch (fsErr) {
       console.warn('Firestore write notice (rules pending):', (fsErr as any)?.message);
     }
 
-    // 3. Log Activity
+    // 4. Log Activity
     await recordActivityLog({
       user_email: body.authorEmail || 'admin@spnbd.com',
       ip_address: clientIp,
@@ -138,7 +209,7 @@ export async function PUT(req: NextRequest) {
       updatedAt: new Date().toISOString(),
     };
 
-    // 1. Update in Local PostgreSQL
+    // 1. Update in Local PostgreSQL spn_admin_content
     try {
       await pool.query(
         `UPDATE spn_admin_content SET title = $1, data = $2, updated_at = NOW() WHERE id = $3`,
@@ -148,14 +219,46 @@ export async function PUT(req: NextRequest) {
       console.warn('Postgres update error for spn_admin_content:', pgErr);
     }
 
-    // 2. Update in Firestore
+    // 2. Synchronize updates to native tables
+    if (type === 'news') {
+      try {
+        await pool.query(
+          `UPDATE articles SET title = $1, category = $2, excerpt = $3, content = $4, cover_image_url = $5 WHERE title = $6 OR excerpt = $7`,
+          [
+            body.title,
+            body.category || 'News',
+            body.summary || body.title,
+            body.content || body.summary || '',
+            body.imageUrl || null,
+            body.title,
+            body.summary,
+          ]
+        );
+      } catch (e) {}
+    } else if (type === 'events') {
+      try {
+        await pool.query(
+          `UPDATE events SET title = $1, category = $2, location_name = $3, capacity = $4, description = $5 WHERE title = $6`,
+          [
+            body.title,
+            body.category || 'Expedition',
+            body.locationName || body.location || 'Dhaka Hub',
+            Number(body.capacity) || 50,
+            body.description || '',
+            body.title,
+          ]
+        );
+      } catch (e) {}
+    }
+
+    // 3. Update in Firestore
     try {
       await setDoc(doc(db, type, body.id), docData, { merge: true });
     } catch (fsErr) {
       console.warn('Firestore update notice (rules pending):', (fsErr as any)?.message);
     }
 
-    // 3. Log Activity
+    // 4. Log Activity
     await recordActivityLog({
       user_email: body.authorEmail || 'admin@spnbd.com',
       ip_address: clientIp,
@@ -180,21 +283,32 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'Item ID is required for delete' }, { status: 400 });
     }
 
-    // 1. Delete in Local PostgreSQL
+    // 1. Delete in Local PostgreSQL spn_admin_content
     try {
       await pool.query(`DELETE FROM spn_admin_content WHERE id = $1`, [id]);
     } catch (pgErr) {
       console.warn('Postgres delete error for spn_admin_content:', pgErr);
     }
 
-    // 2. Delete in Firestore
+    // 2. Synchronize delete to native tables if id or title matches
+    if (type === 'news') {
+      try {
+        await pool.query(`DELETE FROM articles WHERE id::text = $1 OR title ILIKE $2`, [id, `%${id}%`]);
+      } catch (e) {}
+    } else if (type === 'events') {
+      try {
+        await pool.query(`DELETE FROM events WHERE id::text = $1 OR title ILIKE $2`, [id, `%${id}%`]);
+      } catch (e) {}
+    }
+
+    // 3. Delete in Firestore
     try {
       await deleteDoc(doc(db, type, id));
     } catch (fsErr) {
       console.warn('Firestore delete notice (rules pending):', (fsErr as any)?.message);
     }
 
-    // 3. Log Activity
+    // 4. Log Activity
     await recordActivityLog({
       user_email: 'admin@spnbd.com',
       ip_address: clientIp,

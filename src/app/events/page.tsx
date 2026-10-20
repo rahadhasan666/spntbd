@@ -8,12 +8,42 @@ import { TiltCard } from '@/components/ui/TiltCard';
 import { FadeIn, StaggerContainer, StaggerItem } from '@/components/ui/AnimatedElements';
 import { Calendar, MapPin, Users, Clock, ArrowRight, ShieldCheck } from 'lucide-react';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export const metadata = {
   title: 'Events & Camps',
   description: 'Upcoming jamborees, wilderness expeditions, campcraft training, and youth leadership summits.',
 };
 
 async function getEvents() {
+  const itemsMap = new Map<string, any>();
+
+  // 1. Fetch from spn_admin_content
+  try {
+    const adminRes = await pool.query(
+      `SELECT id, title, data, created_at FROM spn_admin_content WHERE content_type = 'events' ORDER BY created_at DESC`
+    );
+    for (const row of adminRes.rows) {
+      itemsMap.set(row.id, {
+        id: row.id,
+        title: row.title || row.data?.title,
+        slug: row.data?.slug || (row.title || row.id).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        category: row.data?.category || 'Expedition',
+        location_name: row.data?.locationName || row.data?.location || 'National Headquarters, Dhaka',
+        start_time: row.data?.startTime || row.data?.start_time || new Date().toISOString(),
+        end_time: row.data?.endTime || row.data?.end_time || new Date(Date.now() + 86400000 * 2).toISOString(),
+        capacity: Number(row.data?.capacity) || 50,
+        registered_count: Number(row.data?.registered_count) || 0,
+        description: row.data?.description || '',
+        chapter_name: row.data?.chapter || 'SPN National Wing',
+      });
+    }
+  } catch (err) {
+    console.warn('Error fetching events from spn_admin_content:', err);
+  }
+
+  // 2. Fetch from events table
   try {
     const res = await pool.query(
       `SELECT e.*, c.name as chapter_name, c.region as chapter_region
@@ -22,11 +52,16 @@ async function getEvents() {
        WHERE e.is_published = TRUE
        ORDER BY e.start_time ASC`
     );
-    return res.rows;
+    for (const ev of res.rows) {
+      if (!itemsMap.has(String(ev.id))) {
+        itemsMap.set(String(ev.id), ev);
+      }
+    }
   } catch (err) {
     console.error('Error fetching events:', err);
-    return [];
   }
+
+  return Array.from(itemsMap.values());
 }
 
 export default async function EventsIndexPage() {

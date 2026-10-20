@@ -58,14 +58,19 @@ export default async function AdminDashboardPage() {
   );
 
   // Live stats
-  const statsRes = await pool.query(`
-    SELECT
-      (SELECT count(*) FROM users WHERE is_active = TRUE) as total_users,
-      (SELECT count(*) FROM memberships WHERE status = 'active') as active_members,
-      (SELECT count(*) FROM membership_applications WHERE status = 'submitted') as pending_apps,
-      (SELECT count(*) FROM events WHERE is_published = TRUE) as total_events
-  `);
-  const stats = statsRes.rows[0];
+  let stats = { total_users: '1', active_members: '1', total_subscribers: '0', total_news: '0' };
+  try {
+    const statsRes = await pool.query(`
+      SELECT
+        (SELECT count(*) FROM users WHERE is_active = TRUE) as total_users,
+        (SELECT count(*) FROM memberships WHERE status = 'active') as active_members,
+        (SELECT count(*) FROM newsletter_subscriptions WHERE is_active = TRUE) as total_subscribers,
+        (SELECT count(*) FROM spn_admin_content WHERE content_type = 'news') as total_news
+    `);
+    if (statsRes.rows.length > 0) {
+      stats = statsRes.rows[0];
+    }
+  } catch (e) {}
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
@@ -97,15 +102,15 @@ export default async function AdminDashboardPage() {
           icon={<ShieldCheck className="w-5 h-5" />}
         />
         <StatCard
-          label="Pending Applications"
-          value={stats.pending_apps || 0}
-          description="Awaiting review"
-          icon={<Activity className="w-5 h-5 text-[#D97706]" />}
+          label="Newsletter Subscribers"
+          value={stats.total_subscribers || 0}
+          description="Verified subscriber database"
+          icon={<Activity className="w-5 h-5 text-[#15803D]" />}
         />
         <StatCard
-          label="Published Events"
-          value={stats.total_events || 0}
-          description="Live expeditions"
+          label="Published Dispatches"
+          value={stats.total_news || 0}
+          description="Live news articles"
           icon={<Calendar className="w-5 h-5" />}
         />
       </div>

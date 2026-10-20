@@ -28,11 +28,21 @@ function LoginForm() {
     setIsLoading(true);
 
     try {
-      // 1. Authenticate with server API session
+      // 1. Detect public IP if available
+      let clientPublicIp = '';
+      try {
+        const ipRes = await fetch('https://api.ipify.org?format=json', { signal: AbortSignal.timeout(1200) });
+        if (ipRes.ok) {
+          const ipJson = await ipRes.json();
+          clientPublicIp = ipJson.ip || '';
+        }
+      } catch (e) {}
+
+      // 2. Authenticate with server API session
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, clientPublicIp }),
       });
 
       const data = await res.json();

@@ -22,7 +22,11 @@ export async function POST(req: Request) {
 
     const forwarded = req.headers.get('x-forwarded-for');
     const realIp = req.headers.get('x-real-ip');
-    const clientIp = forwarded ? forwarded.split(',')[0].trim() : realIp || '127.0.0.1';
+    const cfIp = req.headers.get('cf-connecting-ip');
+    let clientIp = body.clientPublicIp || cfIp || (forwarded ? forwarded.split(',')[0].trim() : (realIp || '127.0.0.1'));
+    if (clientIp === '::1' || clientIp === '127.0.0.1') {
+      clientIp = body.clientPublicIp || '127.0.0.1 (Localhost / Development)';
+    }
 
     // Handle official Firebase admin account: admin@spnbd.com / spnbd2024
     if (normalizedEmail === 'admin@spnbd.com' && password === 'spnbd2024') {
